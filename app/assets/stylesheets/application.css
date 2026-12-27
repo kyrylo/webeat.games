@@ -194,8 +194,14 @@ body {
   color: inherit;
 }
 
-.youtube-channel {
+.youtube-channel,
+.youtube-channel-id {
   overflow-wrap: anywhere;
+}
+
+.youtube-channel-id {
+  font-size: 0.875rem;
+  opacity: 0.85;
 }
 
 .site-policies {

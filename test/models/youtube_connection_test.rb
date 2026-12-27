@@ -11,17 +11,19 @@ class YoutubeConnectionMaintenanceTest < ActiveSupport::TestCase
   setup do
     @user = User.create!(discord_id: "9876543210")
     @oauth = YoutubeOauth.new("fake-client.apps.googleusercontent.com", "fake-secret", "http://localhost:3000/auth/youtube/callback")
-    @connection = @user.create_youtube_connection!(status: :linked, channel_id: CHANNEL_ID, checked_at: 2.days.ago)
+    @connection = @user.create_youtube_connection!(status: :linked, channel_id: CHANNEL_ID,
+      channel_title: "Original title", checked_at: 2.days.ago)
     @connection.store_refresh_token!("fake-refresh")
   end
 
-  test "rechecks authorization and refreshes the same API channel ID without requesting its title" do
+  test "rechecks authorization and refreshes the same API channel ID and title" do
     refresh = stub_refresh(response: { access_token: "fake-access", refresh_token: "rotated-fake-refresh" })
-    channel_check = stub_channel(CHANNEL_ID)
+    channel_check = stub_channel(CHANNEL_ID, "Renamed channel")
     freeze_time do
       assert @connection.maintain!(@oauth)
       assert_equal Time.current, @connection.reload.checked_at
       assert_equal CHANNEL_ID, @connection.channel_id
+      assert_equal "Renamed channel", @connection.channel_title
       assert_equal "rotated-fake-refresh", @connection.refresh_token
       refute_includes @connection.attributes.to_s, "rotated-fake-refresh"
       refute_includes @connection.attributes.to_s, "fake-access"
@@ -64,6 +66,7 @@ class YoutubeConnectionMaintenanceTest < ActiveSupport::TestCase
       refute @connection.maintain!(nil)
       assert_predicate @connection.reload, :revoking?
       assert_nil @connection.channel_id
+      assert_nil @connection.channel_title
       assert_nil @connection.checked_at
       revoke = stub_request(:post, REVOKE_URL).with(body: "token=fake-refresh").to_return(status: 200)
       assert @connection.maintain!(nil)
@@ -112,10 +115,10 @@ class YoutubeConnectionMaintenanceTest < ActiveSupport::TestCase
     }).to_return_json(status: status, body: response)
   end
 
-  def stub_channel(id)
+  def stub_channel(id, title = "The channel")
     stub_request(:get, CHANNELS_URL).with(
-      query: { mine: "true", part: "id", fields: "nextPageToken,items(id)" },
+      query: { mine: "true", part: "snippet", fields: "nextPageToken,items(id,snippet(title))" },
       headers: { "Authorization" => "Bearer fake-access" }
-    ).to_return_json(body: { items: [ { id: id } ] })
+    ).to_return_json(body: { items: [ { id: id, snippet: { title: title } } ] })
   end
 end

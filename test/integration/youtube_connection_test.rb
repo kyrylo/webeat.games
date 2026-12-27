@@ -102,12 +102,14 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     assert_predicate connection.reload, :linked?
     assert_equal CHANNEL_A, connection.channel_id
-    assert_nil connection.channel_title
+    assert_equal "<My channel>", connection.channel_title
     assert_in_delta Time.current.to_f, connection.checked_at.to_f, 5
 
     follow_redirect!
-    assert_select ".youtube-account p", "YouTube channel linked"
-    assert_select ".youtube-account a[href='https://www.youtube.com/channel/#{CHANNEL_A}']"
+    assert_select ".youtube-account p", text: "YouTube channel linked", count: 1
+    assert_select "[role=status]", count: 0
+    assert_select ".youtube-account a[href='https://www.youtube.com/channel/#{CHANNEL_A}']", "<My channel>"
+    assert_select ".youtube-channel-id", CHANNEL_A
     assert_select "form[action='#{sign_out_path}']"
     refute_match(/verified owner/i, response.body)
     delete disconnect_youtube_path, params: { connection_id: connection.id }

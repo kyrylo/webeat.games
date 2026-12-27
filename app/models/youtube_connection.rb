@@ -16,7 +16,7 @@ class YoutubeConnection < ApplicationRecord
   end
 
   def confirm!
-    update!(status: :linked, channel_title: nil, browser_session_id: nil, expires_at: nil)
+    update!(status: :linked, browser_session_id: nil, expires_at: nil)
   end
 
   def refresh_token
@@ -80,9 +80,10 @@ class YoutubeConnection < ApplicationRecord
       store_refresh_token!(token.refresh_token)
     end
     return disconnect! unless oauth.usable_scope?(token, refreshing: true)
-    return disconnect! unless oauth.channel(token)&.fetch(:id) == channel_id
+    channel = oauth.channel(token, preview: true)
+    return disconnect! unless channel&.fetch(:id) == channel_id
 
-    update!(checked_at: Time.current)
+    update!(checked_at: Time.current, channel_title: channel.fetch(:title))
   rescue YoutubeOauth::InvalidGrant
     disconnect!
   rescue YoutubeOauth::Unavailable, ActiveSupport::MessageEncryptor::InvalidMessage

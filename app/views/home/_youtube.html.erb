@@ -2,8 +2,16 @@
   <% if @youtube_connection&.visible_link? %>
     <p>YouTube channel linked</p>
     <p class="youtube-channel">
-      <%= link_to @youtube_connection.channel_id, "https://www.youtube.com/channel/#{@youtube_connection.channel_id}" %>
+      <% channel_url = "https://www.youtube.com/channel/#{@youtube_connection.channel_id}" %>
+      <% if @youtube_connection.channel_title.present? %>
+        <%= link_to @youtube_connection.channel_title, channel_url %>
+      <% else %>
+        <%= link_to @youtube_connection.channel_id, channel_url %>
+      <% end %>
     </p>
+    <% if @youtube_connection.channel_title.present? %>
+      <p class="youtube-channel-id"><%= @youtube_connection.channel_id %></p>
+    <% end %>
     <p>Last checked by We Beat Games: <%= l @youtube_connection.checked_at.to_date, format: :long %></p>
   <% elsif @youtube_connection&.revoking? %>
     <p>YouTube is disconnected here. Google revocation is pending.</p>

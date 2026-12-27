@@ -62,7 +62,7 @@ class YoutubeConnectionsController < ApplicationController
     return connection_changed unless connection && matching_form?(connection)
 
     connection.confirm!
-    redirect_to root_path, notice: "YouTube channel linked.", status: :see_other
+    redirect_to root_path, status: :see_other
   end
 
   def destroy
