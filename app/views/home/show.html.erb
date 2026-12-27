@@ -1,5 +1,8 @@
 <% content_for :head do %>
   <%= render "metadata" %>
+  <% if @show_account %>
+    <meta name="turbo-cache-control" content="no-cache">
+  <% end %>
 <% end %>
 
 <main class="home">
@@ -28,4 +31,17 @@
         alt: "An orange fox in a blue cap, framed by a purple circle",
         width: 1408, height: 1408, fetchpriority: "high" %>
   </div>
+  <% if @show_account %>
+    <div class="home-account">
+      <% if flash[:alert] %>
+        <p role="alert"><%= flash[:alert] %></p>
+      <% end %>
+      <% if @signed_in %>
+        <p>Signed in with Discord</p>
+        <%= button_to "Sign out", sign_out_path, method: :delete, form: { data: { turbo: false } } %>
+      <% elsif @discord_sign_in %>
+        <%= button_to "Continue with Discord", discord_sign_in_path, form: { data: { turbo: false } } %>
+      <% end %>
+    </div>
+  <% end %>
 </main>

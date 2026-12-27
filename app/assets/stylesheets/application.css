@@ -143,3 +143,35 @@ body {
   outline: 2px solid currentColor;
   outline-offset: -4px;
 }
+
+.home-account {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--cream);
+}
+
+.home-account p {
+  margin: 0;
+}
+
+.home-account button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-account button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.home-account button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
