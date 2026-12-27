@@ -199,7 +199,20 @@ body {
 }
 
 .site-policies {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: var(--cream);
   font-size: 0.875rem;
+}
+
+.site-policies p {
+  margin: 0;
+}
+
+.site-policies a {
+  color: inherit;
 }
 
 .account-page {

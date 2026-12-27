@@ -27,7 +27,7 @@ class YoutubeConnectionsController < ApplicationController
     verifier = connection.pkce_verifier
     connection.update!(status: :exchanging, oauth_state: nil, pkce_verifier: nil, expires_at: YoutubeConnection::FLOW_LIFETIME.from_now)
     code = params[:code]
-    if params.key?(:error) || (params.key?(:iss) && params[:iss] != YoutubeOauth::ISSUER) || !code.is_a?(String) || code.blank?
+    if params.key?(:error) || (params.key?(:iss) && params[:iss] != YoutubeOauth.issuer) || !code.is_a?(String) || code.blank?
       return discard(connection)
     end
 
@@ -88,7 +88,7 @@ class YoutubeConnectionsController < ApplicationController
   end
 
   def require_youtube
-    @oauth = YoutubeOauth.configured if PoliciesController.privacy_contact
+    @oauth = YoutubeOauth.configured
     head :not_found unless @oauth
   end
 

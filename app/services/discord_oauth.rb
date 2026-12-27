@@ -27,10 +27,20 @@ class DiscordOauth
   end
   private_class_method :allowed_redirect?
 
+  def self.issuer
+    local_stub_origin || ISSUER
+  end
+
+  def self.local_stub_origin
+    origin = ENV["LOCAL_OAUTH_STUB_ORIGIN"]
+    origin if Rails.env.development? && origin&.match?(%r{\Ahttp://127\.0\.0\.1:\d+\z})
+  end
+  private_class_method :local_stub_origin
+
   def initialize(client_id, client_secret, redirect_uri)
     @redirect_uri = redirect_uri
     @client = OAuth2::Client.new(client_id, client_secret,
-      site: ISSUER,
+      site: self.class.issuer,
       authorize_url: "/oauth2/authorize",
       token_url: "/api/oauth2/token",
       auth_scheme: :basic_auth,

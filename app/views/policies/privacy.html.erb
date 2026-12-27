@@ -6,6 +6,10 @@
   <p>If you choose to connect YouTube, We Beat Games uses YouTube API Services to read the channel ID and title that Google returns. We display both so you can choose whether to link that channel. Google’s use of your data is described in the <%= link_to "Google Privacy Policy", "https://policies.google.com/privacy" %>.</p>
   <p>We discard the title after confirmation or cancellation. We keep the channel ID, the time it was last checked, and an encrypted Google refresh token to keep the link current and revoke access when you disconnect. The link is shown only in your We Beat Games account; we don’t publish or sell this data. We use Google credentials only to connect, recheck, or revoke the link. We do not retain Google access tokens.</p>
   <p>You can disconnect in your We Beat Games account to delete the channel link here and revoke our access. This does not delete anything on YouTube. You can also remove our access in <%= link_to "Google Account permissions", YoutubeOauth::PERMISSIONS_URL %>. We regularly check authorization and remove links we can no longer confirm.</p>
-  <p>For questions, complaints, or data deletion requests, email <%= mail_to @privacy_contact %>.</p>
+  <p>
+    For questions, complaints, or data deletion requests, contact us in the
+    <%= link_to "We Beat Games Discord community", @discord_community %><% if @privacy_contact %>,
+    or email <%= mail_to @privacy_contact %><% end %>.
+  </p>
   <p><%= link_to "Terms", terms_path %> · <%= link_to "Back to We Beat Games", root_path %></p>
 </main>

@@ -6,8 +6,10 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "html[lang=en]"
-    assert_select "main > *", count: 2
+    assert_select "main > *", count: 3
     assert_select "main > h1 + .home-scene", count: 1
+    assert_select "footer.site-policies a[href='/privacy']"
+    assert_select "footer.site-policies a[href='/terms']"
     assert_select ".home-scene > .speech-bubble + img", count: 1
     assert_select "main h1", "We Beat Games"
     assert_select ".speech-bubble > p.slogan", "What if beating video games was a game itself?"

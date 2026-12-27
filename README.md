@@ -49,8 +49,9 @@ Rails filtering does not cover them.
 
 ## Optional YouTube channel linking
 
-Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and
-`YOUTUBE_PRIVACY_CONTACT` (a public, monitored email address) for Rails. Supply
+Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` for
+Rails. Optionally set `YOUTUBE_PRIVACY_CONTACT` to a public, monitored email
+address; `/privacy` always lists the Discord community as the contact. Supply
 the client secret via private Kamal `env.secret`. The exact Web application
 OAuth redirect URI is `https://webeat.games/auth/youtube/callback` in production
 and `http://localhost:3000/auth/youtube/callback` in local testing. Use separate
@@ -59,7 +60,7 @@ Google Cloud projects, enable **YouTube Data API v3**, and declare only
 key is required. Add testers under **Audience** for the test project.
 
 Before public enablement, have the launch owner review the `/privacy` and `/terms`
-copy and contact, verify `webeat.games` in Search Console, and complete Google
+copy, verify `webeat.games` in Search Console, and complete Google
 Auth Platform branding and sensitive-scope verification. Supply a scope
 justification and an unlisted English video of consent and the link flow.
 

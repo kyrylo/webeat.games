@@ -8,8 +8,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     "DISCORD_REDIRECT_URI" => "http://localhost:3000/auth/discord/callback",
     "GOOGLE_CLIENT_ID" => "fake-web-client.apps.googleusercontent.com",
     "GOOGLE_CLIENT_SECRET" => "fake-google-secret",
-    "GOOGLE_REDIRECT_URI" => "http://localhost:3000/auth/youtube/callback",
-    "YOUTUBE_PRIVACY_CONTACT" => "privacy@example.test"
+    "GOOGLE_REDIRECT_URI" => "http://localhost:3000/auth/youtube/callback"
   }.freeze
   TOKEN_URL = "https://oauth2.googleapis.com/token"
   CHANNELS_URL = "https://youtube.googleapis.com/youtube/v3/channels"
@@ -20,8 +19,9 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
   REFRESH = "fake-refresh-token"
 
   setup do
-    @previous_settings = ENV.to_h.slice(*SETTINGS.keys)
+    @previous_settings = ENV.to_h.slice(*SETTINGS.keys, "YOUTUBE_PRIVACY_CONTACT")
     ENV.update(SETTINGS)
+    ENV.delete("YOUTUBE_PRIVACY_CONTACT")
     @old_csrf = ApplicationController.allow_forgery_protection
     ApplicationController.allow_forgery_protection = true
     host! "localhost:3000"
@@ -29,6 +29,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
 
   teardown do
     ENV.update(SETTINGS.keys.index_with { |key| @previous_settings[key] })
+    ENV.delete("YOUTUBE_PRIVACY_CONTACT")
     ApplicationController.allow_forgery_protection = @old_csrf
   end
 
@@ -36,9 +37,16 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select "button", "Continue with Discord"
     assert_select "form[action='#{connect_youtube_path}']", count: 0
-    assert_select "footer a[href='#{privacy_path}']"
+    assert_select "footer.site-policies a[href='#{privacy_path}']"
     get privacy_path
+    assert_response :success
+    assert_select "a[href='https://discord.gg/ZjxGbSxHS']", "We Beat Games Discord community"
+    assert_select "a[href^='mailto:']", count: 0
     assert_select "a[href='https://security.google.com/settings/security/permissions']"
+    ENV["YOUTUBE_PRIVACY_CONTACT"] = "privacy@example.test"
+    get privacy_path
+    assert_select "a[href='mailto:privacy@example.test']"
+    ENV.delete("YOUTUBE_PRIVACY_CONTACT")
     get terms_path
     assert_select "a[href='https://www.youtube.com/t/terms']"
 
@@ -124,9 +132,9 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     assert_equal CHANNEL_A, user.reload.youtube_connection.channel_id
   end
 
-  test "no Google config or no contact keeps Discord available and blocks new links" do
+  test "no Google config keeps Discord available and blocks new links" do
     user = sign_in
-    SETTINGS.slice("GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI", "YOUTUBE_PRIVACY_CONTACT").each_key do |key|
+    SETTINGS.slice("GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI").each_key do |key|
       ENV[key] = key == "GOOGLE_REDIRECT_URI" ? "https://other.example/not-the-callback" : nil
       get root_path
       assert_select ".home-account p", "Signed in with Discord"

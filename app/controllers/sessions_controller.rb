@@ -14,7 +14,7 @@ class SessionsController < ApplicationController
   def callback
     pending = session.delete(:discord_oauth)
     code = params[:code]
-    unless valid_state?(pending) && params[:iss] == DiscordOauth::ISSUER &&
+    unless valid_state?(pending) && params[:iss] == DiscordOauth.issuer &&
         !params.key?(:error) && code.is_a?(String) && code.present?
       return sign_in_failed
     end

@@ -28,10 +28,29 @@ class YoutubeOauth
     nil
   end
 
+  def self.local_stub_origin
+    origin = ENV["LOCAL_OAUTH_STUB_ORIGIN"]
+    origin if Rails.env.development? && origin&.match?(%r{\Ahttp://127\.0\.0\.1:\d+\z})
+  end
+  private_class_method :local_stub_origin
+
+  def self.issuer
+    local_stub_origin || ISSUER
+  end
+
+  def self.token_site
+    local_stub_origin || TOKEN_SITE
+  end
+
+  def self.channels_url
+    origin = local_stub_origin
+    origin ? "#{origin}/youtube/v3/channels" : CHANNELS_URL
+  end
+
   def self.connection(client_id = nil, secret = nil)
     OAuth2::Client.new(client_id, secret,
-      site: TOKEN_SITE,
-      authorize_url: "#{ISSUER}/o/oauth2/v2/auth",
+      site: token_site,
+      authorize_url: "#{issuer}/o/oauth2/v2/auth",
       token_url: "/token",
       auth_scheme: :request_body,
       max_redirects: 0,
@@ -90,7 +109,7 @@ class YoutubeOauth
 
   def channel(token, preview: false)
     response = provider_request do
-      token.get(CHANNELS_URL, params: {
+      token.get(self.class.channels_url, params: {
         mine: "true",
         part: preview ? "snippet" : "id",
         fields: preview ? "nextPageToken,items(id,snippet(title))" : "nextPageToken,items(id)"
