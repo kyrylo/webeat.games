@@ -118,7 +118,7 @@ body {
   gap: 0.125rem;
   margin-top: -0.5rem;
   padding: 0.125rem;
-  border: 1px solid var(--cream);
+  border: 1px solid #ef5e05; /* Midtone sampled from the orange badge rim. */
   border-radius: 999px;
 }
 
