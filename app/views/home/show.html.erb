@@ -4,10 +4,17 @@
 
 <main class="home">
   <h1>We Beat Games</h1>
-  <%= image_tag "we-beat-games-logo-transparent.png", class: "home-logo",
-      alt: "An orange fox in a blue cap, framed by a purple circle",
-      width: 1408, height: 1408, fetchpriority: "high" %>
-  <p class="slogan">What if beating video games was a game itself?</p>
+  <div class="home-scene">
+    <p class="slogan">
+      What if beating video games was a game itself?
+      <svg class="speech-tail" viewBox="0 0 48 36" aria-hidden="true" focusable="false">
+        <path d="M-2 4 45 30-2 24" vector-effect="non-scaling-stroke" />
+      </svg>
+    </p>
+    <%= image_tag "we-beat-games-logo-transparent.png", class: "home-logo",
+        alt: "An orange fox in a blue cap, framed by a purple circle",
+        width: 1408, height: 1408, fetchpriority: "high" %>
+  </div>
 
   <nav class="home-links" aria-label="Community and source code">
     <%# Brand paths from Simple Icons, inlined so they need no separate request. %>

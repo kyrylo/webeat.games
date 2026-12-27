@@ -6,6 +6,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Comic Neue";
+  src: url("comic-neue-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --badge-purple: #512691; /* Midtone sampled from the purple badge in the logo. */
@@ -31,12 +39,6 @@ body {
   text-align: center;
 }
 
-.home-logo {
-  width: clamp(12rem, 62vw, 20rem);
-  max-width: 100%;
-  height: auto;
-}
-
 .home h1 {
   margin: 0 0 0.25rem;
   font: 700 clamp(2.125rem, 6vw, 4.5rem)/1.05 Oxanium, system-ui, sans-serif;
@@ -44,14 +46,70 @@ body {
   text-wrap: balance;
 }
 
+.home-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(11rem, 27vw, 20rem);
+  align-items: center;
+  width: min(100%, 43rem);
+  margin-top: 0.5rem;
+}
+
+.home-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .slogan {
-  max-width: 23ch;
-  margin: 0.6rem 0 0;
-  font-size: clamp(1.625rem, 5vw, 3rem);
-  font-weight: 750;
-  line-height: 1.16;
-  letter-spacing: -0.025em;
+  --bubble-fill: #fff9ee;
+  --bubble-ink: #24113d;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: clamp(0.9rem, 2.8vw, 1.5rem);
+  border: 3px solid var(--bubble-ink);
+  border-radius: 1.65rem;
+  background: var(--bubble-fill);
+  color: var(--bubble-ink);
+  font: 700 clamp(1.375rem, 3.4vw, 2.125rem)/1.18 "Comic Neue", "Comic Sans MS", system-ui, sans-serif;
   text-wrap: balance;
+}
+
+.speech-tail {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: clamp(1.5rem, 3.5vw, 3rem);
+  height: auto;
+  overflow: visible;
+  fill: var(--bubble-fill);
+  stroke: var(--bubble-ink);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+@media (max-width: 28rem) {
+  .home-scene {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.25rem;
+    max-width: 22rem;
+    margin-top: 1.125rem;
+  }
+
+  .home-logo {
+    width: clamp(11.5rem, 59vw, 15rem);
+    max-width: 100%;
+  }
+
+  .speech-tail {
+    top: 100%;
+    left: calc(50% + 0.625rem);
+    width: 1.5rem;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
 }
 
 .home-links {
