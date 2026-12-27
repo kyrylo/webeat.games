@@ -64,11 +64,15 @@ body {
 
 .home-links a {
   display: grid;
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  padding-inline: 0.5rem;
   place-items: center;
   color: var(--muted-on-purple);
-  text-underline-offset: 0.2em;
+}
+
+.home-links svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .home-links a:hover,
