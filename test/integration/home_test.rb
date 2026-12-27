@@ -6,7 +6,6 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "html[lang=en]"
-    assert_select "title", "We Beat Games — A Community for Beating Video Games"
     assert_select "main > *", count: 2
     assert_select "main > h1 + .home-scene", count: 1
     assert_select ".home-scene > .speech-bubble + img", count: 1
@@ -29,10 +28,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     get root_path, headers: crawler
 
     assert_response :success
-    title = "We Beat Games — A Community for Beating Video Games"
+    title = "We Beat Games | A Community for Beating Video Games"
     description = "What if beating video games was a game itself? We Beat Games is a community for people who love finishing games. Find us on Discord and GitHub."
     alt = "An orange fox in a blue cap above “We Beat Games” and “What if beating video games was a game itself?”"
     canonical = "https://webeat.games/"
+    assert_equal title, css_select("head title").sole.text
     assert_equal canonical, css_select("head link[rel=canonical]").sole["href"]
     assert_equal description, css_select("head meta[name=description]").sole["content"]
     assert_select "head meta[name=robots]", count: 0
