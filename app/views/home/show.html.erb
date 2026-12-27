@@ -1,0 +1,16 @@
+<% content_for :head do %>
+  <meta name="description" content="What if beating video games was a game itself?">
+<% end %>
+
+<main class="home">
+  <%= image_tag "we-beat-games-logo.jpg", class: "home-logo",
+      alt: "An orange fox in a blue cap, framed by a purple circle",
+      width: 1408, height: 1408, fetchpriority: "high" %>
+  <h1>We Beat Games</h1>
+  <p class="slogan">What if beating video games was a game itself?</p>
+
+  <nav class="home-links" aria-label="Community and source code">
+    <%= link_to "Discord", "https://discord.gg/ZjxGbSxHS" %>
+    <%= link_to "GitHub", "https://github.com/kyrylo/webeat.games" %>
+  </nav>
+</main>

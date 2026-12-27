@@ -1,7 +1,7 @@
 # webeat.games
 
 A Rails app with SQLite, Hotwire via import maps, and plain CSS. The root serves
-the built-in Rails welcome page; `/up` is the health check.
+the We Beat Games homepage; `/up` is the health check.
 
 ## Development
 
@@ -10,8 +10,10 @@ Use the Ruby version in `.ruby-version`, then run:
 ```sh
 bin/setup --skip-server
 bin/rails test
-bin/rails server
+bin/rails server --binding 127.0.0.1 --port 3000
 ```
+
+Open <http://localhost:3000/> to preview the homepage locally.
 
 ## Production
 
