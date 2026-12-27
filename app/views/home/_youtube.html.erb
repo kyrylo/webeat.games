@@ -1,0 +1,34 @@
+<section class="youtube-account" aria-label="YouTube connection">
+  <% if @youtube_connection&.visible_link? %>
+    <p>YouTube channel linked</p>
+    <p class="youtube-channel">
+      <%= link_to @youtube_connection.channel_id, "https://www.youtube.com/channel/#{@youtube_connection.channel_id}" %>
+    </p>
+    <p>Last checked by We Beat Games: <%= l @youtube_connection.checked_at.to_date, format: :long %></p>
+  <% elsif @youtube_connection&.revoking? %>
+    <p>YouTube is disconnected here. Google revocation is pending.</p>
+  <% elsif @youtube_connection&.reviewing? && @youtube_connection.in_browser?(session.id.public_id) && @youtube_enabled %>
+    <%= link_to "Review YouTube channel", review_youtube_path %>
+  <% elsif @youtube_connection && !@youtube_connection.authorizing? %>
+    <p>No YouTube channel is currently linked.</p>
+  <% end %>
+
+  <% if @youtube_connection && !@youtube_connection.authorizing? %>
+    <% if @youtube_connection.revoking? %>
+      <p><%= link_to "Manage access in your Google Account", YoutubeOauth::PERMISSIONS_URL %></p>
+    <% end %>
+    <% unless @youtube_connection.exchanging? && @youtube_connection.expires_at.future? %>
+      <%= button_to (@youtube_connection.revoking? ? "Retry revocation" : @youtube_connection.linked? ? "Disconnect YouTube" : "Cancel YouTube connection"),
+          disconnect_youtube_path, method: :delete, params: { connection_id: @youtube_connection.id }, form: { data: { turbo: false } } %>
+    <% end %>
+  <% elsif @youtube_enabled %>
+    <%= form_with url: connect_youtube_path, data: { turbo: false }, class: "youtube-consent" do %>
+      <p>Optional: let We Beat Games read your YouTube channel to link it to this account.</p>
+      <label>
+        <%= check_box_tag :youtube_consent, "1", false, required: true %>
+        I agree to the <%= link_to "Privacy Policy", privacy_path %> and <%= link_to "Terms", terms_path %>.
+      </label>
+      <%= button_tag "Connect YouTube" %>
+    <% end %>
+  <% end %>
+</section>

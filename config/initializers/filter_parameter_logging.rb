@@ -5,5 +5,9 @@
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
-  /\A(?:code|state|code_verifier|error_description)\z/
+  :oauth_state, :pkce_verifier, :browser_session_id, :channel_title, :channel_id,
+  /\A(?:code|state|code_verifier|error|error_description|error_uri|session_state)\z/
 ]
+
+# Don't log the Google authorization redirect, which contains per-attempt state.
+Rails.application.config.filter_redirect += [ "https://accounts.google.com/o/oauth2/v2/auth" ]

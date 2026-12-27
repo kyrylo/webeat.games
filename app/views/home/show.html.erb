@@ -36,12 +36,24 @@
       <% if flash[:alert] %>
         <p role="alert"><%= flash[:alert] %></p>
       <% end %>
+      <% if flash[:notice] %>
+        <p role="status"><%= flash[:notice] %></p>
+      <% end %>
       <% if @signed_in %>
         <p>Signed in with Discord</p>
+        <% if @youtube_enabled || @youtube_connection %>
+          <%= render "youtube" %>
+        <% end %>
         <%= button_to "Sign out", sign_out_path, method: :delete, form: { data: { turbo: false } } %>
       <% elsif @discord_sign_in %>
         <%= button_to "Continue with Discord", discord_sign_in_path, form: { data: { turbo: false } } %>
       <% end %>
     </div>
+  <% end %>
+  <% if @show_policies %>
+    <footer class="home-account site-policies">
+      <p>A community for beating video games, with optional YouTube channel linking.</p>
+      <p><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
+    </footer>
   <% end %>
 </main>

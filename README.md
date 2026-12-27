@@ -47,6 +47,35 @@ one-time code and state. Restrict access to those logs and avoid forwarding raw
 callback queries. Check any edge logs, exports, or other destinations separately;
 Rails filtering does not cover them.
 
+## Optional YouTube channel linking
+
+Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and
+`YOUTUBE_PRIVACY_CONTACT` (a public, monitored email address) for Rails. Supply
+the client secret via private Kamal `env.secret`. The exact Web application
+OAuth redirect URI is `https://webeat.games/auth/youtube/callback` in production
+and `http://localhost:3000/auth/youtube/callback` in local testing. Use separate
+Google Cloud projects, enable **YouTube Data API v3**, and declare only
+`https://www.googleapis.com/auth/youtube.readonly`. No JavaScript origin or API
+key is required. Add testers under **Audience** for the test project.
+
+Before public enablement, have the launch owner review the `/privacy` and `/terms`
+copy and contact, verify `webeat.games` in Search Console, and complete Google
+Auth Platform branding and sensitive-scope verification. Supply a scope
+justification and an unlisted English video of consent and the link flow.
+
+Run `bin/rails db:migrate` and schedule `bin/rails youtube:maintain` **hourly**
+before enabling the feature. Run it against the same Rails container and SQLite
+volume (for example, from the existing host scheduler using
+`bin/kamal app exec --reuse --primary 'bin/rails youtube:maintain'`, with overlapping runs
+disabled). Monitor nonzero exits. This checks links daily, expires unchecked
+channel IDs after 29 days, clears abandoned confirmations, and retries Google
+revocation. Keep `SECRET_KEY_BASE` stable; it protects stored refresh tokens.
+Access tokens are not stored. See the [YouTube Developer Policies](https://developers.google.com/youtube/terms/developer-policies)
+for the separate requirements on authorization revocation and API data retention.
+Keep the database and backups private and account for deletion in backup
+retention/restores. Exclude raw YouTube callback queries from proxy log exports,
+as with the Discord callback above.
+
 ## Production
 
 Build the image with `docker build -t webeat-games .`. It runs Rails as a

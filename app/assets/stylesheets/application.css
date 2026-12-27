@@ -175,3 +175,45 @@ body {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.youtube-account,
+.youtube-consent {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.youtube-account {
+  max-width: 32rem;
+  padding: 0.75rem;
+  border-block: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.home-account a,
+.account-page a {
+  color: inherit;
+}
+
+.youtube-channel {
+  overflow-wrap: anywhere;
+}
+
+.site-policies {
+  font-size: 0.875rem;
+}
+
+.account-page {
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+  color: var(--cream);
+}
+
+.account-page h1 {
+  font: 700 clamp(1.75rem, 5vw, 2.75rem)/1.1 Oxanium, system-ui, sans-serif;
+}
+
+.account-page:has(.youtube-channel) {
+  text-align: center;
+}
