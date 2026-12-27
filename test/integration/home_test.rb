@@ -9,7 +9,7 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select "title", "We Beat Games"
     assert_select "link[rel=icon][type='image/png'][href*='we-beat-games-logo-transparent']", count: 1
     assert_select "main > *", count: 4
-    assert_select "main > img + h1 + p + nav", count: 1
+    assert_select "main > h1 + img + p + nav", count: 1
     assert_select "main h1", "We Beat Games"
     assert_select "main .slogan", "What if beating video games was a game itself?"
     assert_select "main nav a", count: 2
