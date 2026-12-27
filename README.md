@@ -15,6 +15,10 @@ bin/rails server --binding 127.0.0.1 --port 3000
 
 Open <http://localhost:3000/> to preview the homepage locally.
 
+To regenerate the homepage share image, run `python3 script/render-social-image.py`
+with Python FontTools (the `woff` extra), librsvg (`rsvg-convert`), and ImageMagick
+installed. The renderer uses only the artwork and fonts checked into this repo.
+
 ## Production
 
 Build the image with `docker build -t webeat-games .`. It runs Rails as a

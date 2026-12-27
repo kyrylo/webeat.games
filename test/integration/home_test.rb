@@ -6,7 +6,7 @@ class HomeTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "html[lang=en]"
-    assert_select "title", "We Beat Games"
+    assert_select "title", "We Beat Games — A Community for Beating Video Games"
     assert_select "main > *", count: 2
     assert_select "main > h1 + .home-scene", count: 1
     assert_select ".home-scene > .speech-bubble + img", count: 1
@@ -21,6 +21,58 @@ class HomeTest < ActionDispatch::IntegrationTest
       assert_select "svg[aria-hidden=true] > path[d]", count: 1
     end
     assert_select "main img[src*='we-beat-games-logo-transparent'][alt][width='1408'][height='1408']", count: 1
+  end
+
+  test "root provides canonical homepage metadata and a crawlable social image" do
+    host! "preview.example"
+    crawler = { "User-Agent" => "Twitterbot/1.0" }
+    get root_path, headers: crawler
+
+    assert_response :success
+    title = "We Beat Games — A Community for Beating Video Games"
+    description = "What if beating video games was a game itself? We Beat Games is a community for people who love finishing games. Find us on Discord and GitHub."
+    alt = "An orange fox in a blue cap above “We Beat Games” and “What if beating video games was a game itself?”"
+    canonical = "https://webeat.games/"
+    assert_equal canonical, css_select("head link[rel=canonical]").sole["href"]
+    assert_equal description, css_select("head meta[name=description]").sole["content"]
+    assert_select "head meta[name=robots]", count: 0
+    assert_nil response.headers["X-Robots-Tag"]
+
+    image = css_select("head meta[property='og:image']").sole["content"]
+    assert_match %r{\Ahttps://webeat\.games/assets/we-beat-games-social-[a-f0-9]+\.png\z}, image
+    {
+      "og:type" => "website",
+      "og:site_name" => "We Beat Games",
+      "og:title" => title,
+      "og:description" => description,
+      "og:url" => canonical,
+      "og:image:type" => "image/png",
+      "og:image:width" => "1200",
+      "og:image:height" => "630",
+      "og:image:alt" => alt
+    }.each do |property, expected|
+      assert_equal expected, css_select("head meta[property='#{property}']").sole["content"]
+    end
+    {
+      "twitter:card" => "summary_large_image",
+      "twitter:title" => title,
+      "twitter:description" => description,
+      "twitter:image" => image,
+      "twitter:image:alt" => alt
+    }.each do |name, expected|
+      assert_equal expected, css_select("head meta[name='#{name}']").sole["content"]
+    end
+    assert_select "head meta[name='twitter:site'], head meta[name='twitter:creator']", count: 0
+
+    get URI.parse(image).path, headers: crawler
+
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_equal Rails.root.join("app/assets/images/we-beat-games-social.png").binread, response.body.b
+    assert_equal "\x89PNG\r\n\x1A\n".b, response.body.b.byteslice(0, 8)
+    assert_equal [ 1200, 630 ], response.body.b.unpack("NN", offset: 16)
+    assert_operator response.body.bytesize, :<, 300_000
+    assert_nil response.headers["X-Robots-Tag"]
   end
 
   test "root links to fingerprinted fox favicons with an ICO fallback" do
@@ -50,5 +102,13 @@ class HomeTest < ActionDispatch::IntegrationTest
     get rails_health_check_url
 
     assert_response :success
+    assert_select "link[rel=canonical], meta[property^='og:'], meta[name^='twitter:']", count: 0
+  end
+
+  test "not found responses do not advertise the homepage" do
+    get "/missing-page"
+
+    assert_response :not_found
+    assert_select "link[rel=canonical], meta[property^='og:'], meta[name^='twitter:']", count: 0
   end
 end

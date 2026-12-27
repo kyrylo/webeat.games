@@ -1,0 +1,28 @@
+<%
+  site_name = "We Beat Games"
+  title = "#{site_name} — A Community for Beating Video Games"
+  description = "What if beating video games was a game itself? We Beat Games is a community for people who love finishing games. Find us on Discord and GitHub."
+  canonical_url = "https://webeat.games/"
+  share_image = image_url("we-beat-games-social.png", host: canonical_url.delete_suffix("/"))
+  share_alt = "An orange fox in a blue cap above “We Beat Games” and “What if beating video games was a game itself?”"
+  content_for :title, title
+%>
+<meta name="description" content="<%= description %>">
+<link rel="canonical" href="<%= canonical_url %>">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<%= site_name %>">
+<meta property="og:title" content="<%= title %>">
+<meta property="og:description" content="<%= description %>">
+<meta property="og:url" content="<%= canonical_url %>">
+<meta property="og:image" content="<%= share_image %>">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<%= share_alt %>">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<%= title %>">
+<meta name="twitter:description" content="<%= description %>">
+<meta name="twitter:image" content="<%= share_image %>">
+<meta name="twitter:image:alt" content="<%= share_alt %>">
