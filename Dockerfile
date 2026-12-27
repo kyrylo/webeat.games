@@ -42,11 +42,12 @@ RUN bundle install && \
     bundle exec bootsnap precompile -j 1 --gemfile
 COPY . .
 RUN bundle exec bootsnap precompile -j 1 app/ lib/ && \
-    SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
+    SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && \
+    rm -f tmp/local_secret.txt
 
 FROM base
 RUN groupadd --system --gid 1000 rails && \
-    useradd --system --uid 1000 --gid 1000 --create-home rails
+    useradd --uid 1000 --gid 1000 --create-home rails
 COPY --from=build /usr/local/bundle /usr/local/bundle
 COPY --from=build /rails /rails
 RUN chown -R rails:rails log storage tmp
