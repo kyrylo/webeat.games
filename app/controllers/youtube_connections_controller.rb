@@ -94,7 +94,10 @@ class YoutubeConnectionsController < ApplicationController
 
   def protect_account_response
     no_store
-    response.headers["Referrer-Policy"] = "no-referrer"
+    # Keep OAuth callback query strings out of the next request, but allow same-origin
+    # form posts from the review page. A no-referrer policy makes browsers send
+    # Origin: null, which Rails CSRF origin checks reject.
+    response.headers["Referrer-Policy"] = action_name == "callback" ? "no-referrer" : "same-origin"
   end
 
   def reviewable_connection

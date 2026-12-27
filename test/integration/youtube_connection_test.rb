@@ -84,10 +84,17 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     refute_includes connection.attributes.to_s, REFRESH
     refute_includes connection.attributes.to_s, ACCESS
     follow_redirect!
+    assert_equal "same-origin", response.headers["Referrer-Policy"]
     assert_select "a[href='https://www.youtube.com/channel/#{CHANNEL_A}']", "<My channel>"
     assert_select "code", CHANNEL_A
     assert_select "head meta[name='turbo-cache-control'][content='no-cache']"
     post confirm_youtube_path, params: { connection_id: connection.id }
+    assert_response 422
+    assert_predicate connection.reload, :reviewing?
+    get review_youtube_path
+    post confirm_youtube_path,
+      params: { authenticity_token: form_csrf(confirm_youtube_path), connection_id: connection.id },
+      headers: { "Origin" => "null" }
     assert_response 422
     assert_predicate connection.reload, :reviewing?
     get review_youtube_path
