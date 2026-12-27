@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
   root "home#show"
+  get "session/new", to: "sessions#new", as: :new_session
+  resource :profile, only: :show
   post "auth/discord", to: "sessions#start", as: :discord_sign_in
   get "auth/discord/callback", to: "sessions#callback", as: :discord_callback
   post "account/youtube", to: "youtube_connections#start", as: :connect_youtube

@@ -14,6 +14,6 @@
     <%= button_to "Link this channel", confirm_youtube_path, params: { connection_id: @connection.id }, form: { data: { turbo: false } } %>
     <%= button_to "Wrong channel? Cancel and try again", disconnect_youtube_path, method: :delete,
         params: { connection_id: @connection.id }, form: { data: { turbo: false } } %>
-    <%= link_to "Back to account", root_path %>
+    <%= link_to "Back to account", profile_path %>
   </div>
 </main>

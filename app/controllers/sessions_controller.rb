@@ -2,6 +2,13 @@ class SessionsController < ApplicationController
   before_action :protect_auth_response
   before_action :require_discord, only: %i[start callback]
 
+  def new
+    return redirect_to profile_path, status: :see_other if current_user
+
+    @discord_sign_in = DiscordOauth.configured.present?
+    response.headers["Referrer-Policy"] = "same-origin"
+  end
+
   def start
     state = SecureRandom.urlsafe_base64(32)
     verifier = SecureRandom.urlsafe_base64(32)
@@ -25,12 +32,12 @@ class SessionsController < ApplicationController
     user = User.find_or_create_by!(discord_id: discord_id)
     reset_session
     session[:user_id] = user.id
-    redirect_to root_path, status: :see_other
+    redirect_to profile_path, status: :see_other
   end
 
   def destroy
     reset_session
-    redirect_to root_path, status: :see_other
+    redirect_to new_session_path, status: :see_other
   end
 
   private
@@ -52,6 +59,6 @@ class SessionsController < ApplicationController
   end
 
   def sign_in_failed
-    redirect_to root_path, alert: "Discord sign-in didn’t complete. Please try again.", status: :see_other
+    redirect_to new_session_path, alert: "Discord sign-in didn’t complete. Please try again.", status: :see_other
   end
 end

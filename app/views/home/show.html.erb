@@ -1,6 +1,6 @@
 <% content_for :head do %>
   <%= render "metadata" %>
-  <% if @show_account %>
+  <% if @signed_in %>
     <meta name="turbo-cache-control" content="no-cache">
   <% end %>
 <% end %>
@@ -31,26 +31,10 @@
         alt: "An orange fox in a blue cap, framed by a purple circle",
         width: 1408, height: 1408, fetchpriority: "high" %>
   </div>
-  <% if @show_account %>
-    <div class="home-account">
-      <% if flash[:alert] %>
-        <p role="alert"><%= flash[:alert] %></p>
-      <% end %>
-      <% if flash[:notice] %>
-        <p role="status"><%= flash[:notice] %></p>
-      <% end %>
-      <% if @signed_in %>
-        <p>Signed in with Discord</p>
-        <% if @youtube_enabled || @youtube_connection %>
-          <%= render "youtube" %>
-        <% end %>
-        <%= button_to "Sign out", sign_out_path, method: :delete, form: { data: { turbo: false } } %>
-      <% elsif @discord_sign_in %>
-        <%= button_to "Continue with Discord", discord_sign_in_path, form: { data: { turbo: false } } %>
-      <% end %>
-    </div>
-  <% end %>
   <footer class="site-policies">
+    <% if @sign_in_link %>
+      <p><%= link_to(@signed_in ? "Account" : "Sign in", @signed_in ? profile_path : new_session_path) %></p>
+    <% end %>
     <p>A community for beating video games, with optional YouTube channel linking.</p>
     <p><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
   </footer>

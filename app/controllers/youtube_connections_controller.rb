@@ -62,7 +62,7 @@ class YoutubeConnectionsController < ApplicationController
     return connection_changed unless connection && matching_form?(connection)
 
     connection.confirm!
-    redirect_to root_path, status: :see_other
+    redirect_to profile_path, status: :see_other
   end
 
   def destroy
@@ -71,7 +71,7 @@ class YoutubeConnectionsController < ApplicationController
     return connection_changed if connection.exchanging? && connection.expires_at.future?
 
     if connection.disconnect!
-      redirect_to root_path, notice: "YouTube disconnected. Nothing was deleted from YouTube.", status: :see_other
+      redirect_to profile_path, notice: "YouTube disconnected. Nothing was deleted from YouTube.", status: :see_other
     else
       connection_failed("We removed the link here. Google hasn’t confirmed revocation yet; we’ll retry.")
     end
@@ -84,7 +84,9 @@ class YoutubeConnectionsController < ApplicationController
   end
 
   def require_account
-    connection_failed("Sign in with Discord to connect YouTube.") unless current_user
+    return if current_user
+
+    redirect_to new_session_path, alert: "Sign in with Discord to connect YouTube.", status: :see_other
   end
 
   def require_youtube
@@ -119,6 +121,6 @@ class YoutubeConnectionsController < ApplicationController
   end
 
   def connection_failed(message = nil)
-    redirect_to root_path, alert: message || "YouTube connection didn’t complete. Please try again.", status: :see_other
+    redirect_to profile_path, alert: message || "YouTube connection didn’t complete. Please try again.", status: :see_other
   end
 end

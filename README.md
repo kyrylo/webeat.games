@@ -33,8 +33,8 @@ installed. The renderer uses only the artwork and fonts checked into this repo.
      it must use HTTPS on `APP_HOST` (e.g. `webeat.games`) with the default HTTPS port.
 3. Run `bin/rails db:migrate` and restart Rails. In production, the container
    entrypoint prepares the database on startup. Open the same origin as the
-   registered callback (e.g. `http://localhost:3000/`, not `127.0.0.1`) and choose
-   **Continue with Discord**.
+   registered callback (e.g. `http://localhost:3000/session/new`, not `127.0.0.1`)
+   and choose **Continue with Discord**.
 
 Sign-in is hidden if the settings are missing or invalid. It requests only
 Discord’s `identify` scope: no email, site password, bot installation, or Discord

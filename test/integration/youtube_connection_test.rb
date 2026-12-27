@@ -35,9 +35,12 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
 
   test "only Discord signs in; Google links the exact channel only after a CSRF-protected confirmation" do
     get root_path
-    assert_select "button", "Continue with Discord"
+    assert_select "a[href='#{new_session_path}']", "Sign in"
+    assert_select "button", text: "Continue with Discord", count: 0
     assert_select "form[action='#{connect_youtube_path}']", count: 0
     assert_select "footer.site-policies a[href='#{privacy_path}']"
+    get new_session_path
+    assert_select "button", "Continue with Discord"
     get privacy_path
     assert_response :success
     assert_select "a[href='https://discord.gg/ZjxGbSxHS']", "We Beat Games Discord community"
@@ -99,7 +102,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     assert_predicate connection.reload, :reviewing?
     get review_youtube_path
     submit_form(confirm_youtube_path, channel_id: CHANNEL_B)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_predicate connection.reload, :linked?
     assert_equal CHANNEL_A, connection.channel_id
     assert_equal "<My channel>", connection.channel_title
@@ -123,7 +126,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     first = user.reload.youtube_connection
     revoke = stub_revoke
     submit_form(disconnect_youtube_path)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_requested revoke, times: 1
     assert_nil user.reload.youtube_connection
     follow_redirect!
@@ -145,7 +148,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     user = sign_in
     SETTINGS.slice("GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI").each_key do |key|
       ENV[key] = key == "GOOGLE_REDIRECT_URI" ? "https://other.example/not-the-callback" : nil
-      get root_path
+      get profile_path
       assert_select ".home-account p", "Signed in with Discord"
       assert_select "form[action='#{connect_youtube_path}']", count: 0
       post connect_youtube_path, params: { authenticity_token: meta_csrf, youtube_consent: "1" }
@@ -156,21 +159,21 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
   end
 
   test "anonymous, missing CSRF, and missing consent requests cannot initiate Google authorization" do
-    get root_path
+    get new_session_path
     post connect_youtube_path, params: { authenticity_token: meta_csrf, youtube_consent: "1" }
-    assert_redirected_to root_path
+    assert_redirected_to new_session_path
     get youtube_callback_path, params: { code: "unsolicited", state: "unsolicited" }
-    assert_redirected_to root_path
+    assert_redirected_to new_session_path
     get connect_youtube_path
     assert_response :not_found
 
     user = sign_in
-    get root_path
+    get profile_path
     token = form_csrf(connect_youtube_path)
     post connect_youtube_path, params: { youtube_consent: "1" }
     assert_response 422
     post connect_youtube_path, params: { authenticity_token: token }
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_nil user.reload.youtube_connection
   end
 
@@ -186,18 +189,18 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     finish_connection(auth, browser: other_browser)
     assert_equal 303, other_browser.response.status
     finish_connection(auth, state: "wrong")
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     request_stub = stub_exchange(auth)
     stub_channels([ channel(CHANNEL_A) ])
     finish_connection(auth)
     assert_redirected_to review_youtube_path
     finish_connection(auth)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_requested request_stub, times: 1
 
     other_browser.get review_youtube_path
     assert_equal 303, other_browser.response.status
-    other_browser.get root_path
+    other_browser.get profile_path
     other_browser.post confirm_youtube_path, params: {
       authenticity_token: meta_csrf(other_browser), connection_id: user.reload.youtube_connection.id
     }
@@ -210,14 +213,14 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     auth = start_connection
     travel 11.minutes do
       finish_connection(auth)
-      assert_redirected_to root_path
+      assert_redirected_to profile_path
       finish_connection(start_connection, error: "access_denied", error_description: "private provider detail")
-      assert_redirected_to root_path
+      assert_redirected_to profile_path
       follow_redirect!
       assert_select "[role=alert]", "YouTube connection didn’t complete. Please try again."
       refute_includes response.body, "private provider detail"
       finish_connection(start_connection, iss: "https://other.example")
-      assert_redirected_to root_path
+      assert_redirected_to profile_path
     end
     assert_nil user.reload.youtube_connection
   end
@@ -226,19 +229,19 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     user = sign_in
     begin_review(CHANNEL_A)
     old_id = user.reload.youtube_connection.id
-    get root_path
+    get profile_path
     submit_form(sign_out_path)
     sign_in
 
     get review_youtube_path
-    assert_redirected_to root_path
-    get root_path
+    assert_redirected_to profile_path
+    get profile_path
     assert_select ".youtube-account", text: /#{CHANNEL_A}/, count: 0
     stub_revoke
     submit_form(disconnect_youtube_path)
     begin_review(CHANNEL_B)
     submit_form(confirm_youtube_path, connection_id: old_id.to_s)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_predicate user.reload.youtube_connection, :reviewing?
     assert_equal CHANNEL_B, user.youtube_connection.channel_id
   end
@@ -250,7 +253,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     revoke = stub_request(:post, REVOKE_URL).with(body: URI.encode_www_form(token: ACCESS)).to_return(status: 200)
 
     finish_connection(auth)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_requested revoke
     assert_nil user.reload.youtube_connection
   end
@@ -260,20 +263,20 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     auth = start_connection
     stub_request(:post, TOKEN_URL).to_timeout
     finish_connection(auth)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_nil user.reload.youtube_connection
 
     auth = start_connection
     stub_request(:post, TOKEN_URL).to_return_json(body: [])
     finish_connection(auth)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_nil user.reload.youtube_connection
 
     revocation = stub_revoke
     auth = start_connection
     stub_exchange(auth, scope: "https://www.googleapis.com/auth/youtube")
     finish_connection(auth)
-    assert_redirected_to root_path
+    assert_redirected_to profile_path
     assert_nil user.reload.youtube_connection
 
     [ [], [ channel(CHANNEL_A), channel(CHANNEL_B) ], [ channel("https://example.test/invalid-id") ] ].each do |items|
@@ -281,7 +284,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
       stub_exchange(auth)
       stub_channels(items)
       finish_connection(auth)
-      assert_redirected_to root_path
+      assert_redirected_to profile_path
       assert_nil user.reload.youtube_connection
     end
     assert_requested revocation, times: 4
@@ -314,11 +317,12 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
   def sign_in(discord_id = "9876543210", browser: self)
     stub_request(:post, "https://discord.com/api/oauth2/token").to_return_json(body: { access_token: "fake-discord-token" })
     stub_request(:get, "https://discord.com/api/v10/users/@me").to_return_json(body: { id: discord_id })
-    browser.get root_path
+    browser.get profile_path
     if browser.response.body.include?("Signed in with Discord")
       browser.post sign_out_path, params: { _method: "delete", authenticity_token: form_csrf(sign_out_path, browser) }
       browser.follow_redirect!
     end
+    browser.get new_session_path
     browser.post discord_sign_in_path, params: { authenticity_token: form_csrf(discord_sign_in_path, browser) }
     auth = URI.decode_www_form(URI.parse(browser.response.location).query).to_h
     browser.get discord_callback_path, params: { code: "discord-code", state: auth.fetch("state"), iss: "https://discord.com" }
@@ -339,7 +343,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
   end
 
   def start_connection
-    get root_path
+    get profile_path
     post connect_youtube_path, params: { authenticity_token: form_csrf(connect_youtube_path), youtube_consent: "1" }
     assert_response :see_other
     URI.decode_www_form(URI.parse(response.location).query).to_h

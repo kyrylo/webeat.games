@@ -28,18 +28,23 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     ApplicationController.allow_forgery_protection = @previous_forgery_protection
   end
 
-  test "root offers a normal CSRF-protected sign-in form without changing the links or metadata" do
+  test "homepage links to a separate CSRF-protected sign-in page without changing the links or metadata" do
     get root_path
 
+    assert_response :success
+    assert_select "a[href='#{new_session_path}']", "Sign in"
+    assert_select "form[action='#{discord_sign_in_path}']", count: 0
+    assert_select "nav a[aria-label=Discord][href='https://discord.gg/ZjxGbSxHS']"
+    assert_select "nav a[aria-label=GitHub][href='https://github.com/kyrylo/webeat.games']"
+    assert_select "head link[rel=canonical][href='https://webeat.games/']"
+    assert_select "head meta[property='og:image']"
+
+    get new_session_path
     assert_response :success
     assert_select "form[action='#{discord_sign_in_path}'][method=post][data-turbo=false]" do
       assert_select "button[type=submit]", "Continue with Discord"
       assert_select "input[name=authenticity_token]"
     end
-    assert_select "nav a[aria-label=Discord][href='https://discord.gg/ZjxGbSxHS']"
-    assert_select "nav a[aria-label=GitHub][href='https://github.com/kyrylo/webeat.games']"
-    assert_select "head link[rel=canonical][href='https://webeat.games/']"
-    assert_select "head meta[property='og:image']"
     assert_select "head meta[name='turbo-cache-control'][content='no-cache']"
     assert_match(/\bno-store\b/, response.headers["Cache-Control"])
   end
@@ -70,7 +75,7 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
 
     assert_difference "User.count", 1 do
       finish_sign_in(authorization)
-      assert_redirected_to root_path
+      assert_redirected_to profile_path
     end
     user = User.find_by!(discord_id: DISCORD_ID)
     assert_not_equal anonymous_session, request.session.id.public_id
@@ -83,11 +88,16 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     refute_includes request.filtered_path, authorization.fetch("state")
 
     follow_redirect!
+    assert_select "h1", "Account"
     assert_select ".home-account p", "Signed in with Discord"
     assert_select "form[action='#{discord_sign_in_path}']", count: 0
+    get root_path
+    assert_select "a[href='#{profile_path}']", "Account"
+    assert_select "form", count: 0
+    get profile_path
     signed_in_session = request.session.id.public_id
     post sign_out_path, params: { _method: "delete", authenticity_token: form_token(sign_out_path) }
-    assert_redirected_to root_path
+    assert_redirected_to new_session_path
     assert_nil request.session[:user_id]
     assert_not_equal signed_in_session, request.session.id.public_id
     follow_redirect!
@@ -220,7 +230,7 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
   end
 
   def start_sign_in
-    get root_path
+    get new_session_path
     post discord_sign_in_path, params: { authenticity_token: form_token(discord_sign_in_path) }
     assert_response :see_other
     URI.decode_www_form(URI.parse(response.location).query).to_h
@@ -248,15 +258,19 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
   end
 
   def assert_failed_sign_in
-    assert_redirected_to root_path
+    assert_redirected_to new_session_path
     assert_nil request.session[:user_id]
   end
 
   def assert_sign_in_disabled
     get root_path
     assert_response :success
-    assert_select ".home-account", count: 0
+    assert_select "a[href='#{new_session_path}']", count: 0
+    assert_select "form", count: 0
     assert_select "nav a", count: 2
+    get new_session_path
+    assert_response :success
+    assert_select "form[action='#{discord_sign_in_path}']", count: 0
     post discord_sign_in_path, params: { authenticity_token: css_select("meta[name=csrf-token]").sole["content"] }
     assert_response :not_found
     get discord_callback_path, params: { code: PROVIDER_CODE, state: "unused", iss: ISSUER }
