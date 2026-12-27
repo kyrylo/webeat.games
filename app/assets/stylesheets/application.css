@@ -17,7 +17,6 @@
 :root {
   color-scheme: dark;
   --badge-purple: #512691; /* Midtone sampled from the purple badge in the logo. */
-  --muted-on-purple: #efe5ff;
   --cream: #fff9ee;
 }
 
@@ -61,23 +60,26 @@ body {
   height: auto;
 }
 
-.slogan {
+.speech-bubble {
   --bubble-ink: #24113d;
   position: relative;
   z-index: 1;
-  margin: 0;
-  padding: clamp(0.9rem, 2.8vw, 1.5rem);
+  padding: clamp(0.9rem, 2.8vw, 1.5rem) clamp(0.9rem, 2.8vw, 1.5rem) 0.65rem;
   border: 3px solid var(--bubble-ink);
   border-radius: 1.65rem;
   background: var(--cream);
   color: var(--bubble-ink);
+}
+
+.slogan {
+  margin: 0;
   font: 700 clamp(1.375rem, 3.4vw, 2.125rem)/1.18 "Comic Neue", "Comic Sans MS", system-ui, sans-serif;
   text-wrap: balance;
 }
 
 .speech-tail {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 1.5rem);
   left: 100%;
   width: clamp(1.5rem, 3.5vw, 3rem);
   height: auto;
@@ -115,11 +117,8 @@ body {
 .home-links {
   display: flex;
   justify-content: center;
-  gap: 0.125rem;
-  margin-top: -0.5rem;
-  padding: 0.125rem;
-  border: 1px solid #ef5e05; /* Midtone sampled from the orange badge rim. */
-  border-radius: 999px;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
 }
 
 .home-links a {
@@ -127,7 +126,8 @@ body {
   min-width: 2.75rem;
   min-height: 2.75rem;
   place-items: center;
-  color: var(--muted-on-purple);
+  border-radius: 0.45rem;
+  color: inherit;
 }
 
 .home-links svg {
@@ -135,9 +135,8 @@ body {
   height: 1.5rem;
 }
 
-.home-links a:hover,
-.home-links a:focus-visible {
-  color: #fff;
+.home-links a:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .home-links a:focus-visible {
