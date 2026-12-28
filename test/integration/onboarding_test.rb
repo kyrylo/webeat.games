@@ -77,10 +77,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "title", "Gender | We Beat Games"
     assert_select "h1", "Gender"
     assert_select "p", "Optional"
+    assert_select "input[type=radio][name='user[gender]'][value=Male]"
+    assert_select "input[type=radio][name='user[gender]'][value=Female]"
+    assert_select "input[type=radio][name='user[gender]'][value=Other]"
+    assert_select "input[type=radio][name='user[gender]'][value='Not specified'][checked=checked]"
     assert_select "button", "Skip"
     assert_select "button", "Next"
 
-    patch_onboarding(user: { gender: "  " })
+    patch_onboarding(user: { gender: "Not specified" })
     follow_redirect!
     assert_select "title", "Country | We Beat Games"
     assert_select "h1", "Country"
@@ -123,6 +127,22 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Gender"
   end
 
+  test "gender rejects values outside Male, Female, Other, and Not specified" do
+    user = sign_in_user
+    get onboarding_path
+    advance_onboarding_welcome
+    patch_onboarding(user: { nickname: "Choice Fox" })
+    follow_redirect!
+    patch_onboarding(user: { gender: "fox" })
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", /Male, Female, or Other/
+    assert_nil user.reload.gender
+
+    patch_onboarding(user: { gender: "Female" })
+    assert_redirected_to onboarding_path
+    assert_equal "Female", user.reload.gender
+  end
+
   test "Back returns to the previous onboarding screen" do
     sign_in_user
     get onboarding_path
@@ -138,16 +158,16 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "skipping YouTube makes a viewer who can connect later from Account" do
     user = sign_in_user
-    complete_onboarding(nickname: "Stand Fox", gender: "fox", country: "Philippines")
+    complete_onboarding(nickname: "Stand Fox", gender: "Female", country: "Philippines")
     assert_redirected_to profile_path
     follow_redirect!
     assert_select "[role=status]", "You’re in. Watch beats, keep a quest list, and cheer a finish. Connect YouTube later if you want to post one."
     assert_select "p", "Nickname: Stand Fox"
-    assert_select "p", "Gender: fox"
+    assert_select "p", "Gender: Female"
     assert_select "p", "Country: Philippines"
     user.reload
     assert user.onboarding_complete?
-    assert_equal "fox", user.gender
+    assert_equal "Female", user.gender
     assert_equal "Philippines", user.country
     assert_nil user.youtube_connection
 
@@ -159,11 +179,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
 
   test "Account can change or clear optional public fields" do
     user = sign_in_user
-    complete_onboarding(nickname: "Edit Fox", gender: "fox", country: "Japan")
+    complete_onboarding(nickname: "Edit Fox", gender: "Other", country: "Japan")
     follow_redirect!
     patch profile_path, params: {
       authenticity_token: form_token(profile_path),
-      user: { nickname: "Edit Fox", gender: "", country: "" }
+      user: { nickname: "Edit Fox", gender: "Not specified", country: "" }
     }
     assert_redirected_to profile_path
     user.reload
@@ -172,7 +192,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "p", text: "Gender:", count: 0
     assert_select "p", text: "Country:", count: 0
-    refute_match(/not specified/i, response.body)
+    assert_select "p", text: "Gender: Not specified", count: 0
     assert_select "p", text: /Gender and country are optional and public when provided/
   end
 

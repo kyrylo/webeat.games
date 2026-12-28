@@ -29,10 +29,7 @@
         Nickname
         <%= form.text_field :nickname, required: true, maxlength: User::NICKNAME_MAX, autocomplete: "nickname" %>
       </label>
-      <label>
-        Gender (optional)
-        <%= form.text_field :gender, maxlength: User::GENDER_MAX, autocomplete: "off" %>
-      </label>
+      <%= render "users/gender_choices", user: current_user %>
       <label>
         Country (optional)
         <%= form.text_field :country, maxlength: User::COUNTRY_MAX, autocomplete: "off" %>

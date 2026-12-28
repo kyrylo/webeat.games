@@ -19,6 +19,19 @@ class UserTest < ActiveSupport::TestCase
     assert user.valid?
   end
 
+  test "gender accepts Male Female or Other and stores Not specified as blank" do
+    user = User.new(discord_id: "1", nickname: "Fox", gender: "Not specified")
+    assert user.valid?
+    assert_nil user.gender
+    assert_equal "Not specified", user.gender_choice
+
+    user.gender = "Female"
+    assert user.valid?
+
+    user.gender = "fox"
+    refute user.valid?
+  end
+
   test "onboarding starts at welcome and resumes YouTube after a nickname" do
     user = User.new(discord_id: "1")
     assert_equal "welcome", user.current_onboarding_step
