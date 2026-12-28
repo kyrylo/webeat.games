@@ -6,9 +6,9 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     "DISCORD_CLIENT_ID" => "123456789012345678",
     "DISCORD_CLIENT_SECRET" => "fake-discord-secret",
     "DISCORD_REDIRECT_URI" => "http://localhost:3000/auth/discord/callback",
-    "GOOGLE_CLIENT_ID" => "fake-web-client.apps.googleusercontent.com",
-    "GOOGLE_CLIENT_SECRET" => "fake-google-secret",
-    "GOOGLE_REDIRECT_URI" => "http://localhost:3000/auth/youtube/callback"
+    "YOUTUBE_CLIENT_ID" => "fake-web-client.apps.googleusercontent.com",
+    "YOUTUBE_CLIENT_SECRET" => "fake-google-secret",
+    "YOUTUBE_REDIRECT_URI" => "http://localhost:3000/auth/youtube/callback"
   }.freeze
   TOKEN_URL = "https://oauth2.googleapis.com/token"
   CHANNELS_URL = "https://youtube.googleapis.com/youtube/v3/channels"
@@ -58,15 +58,15 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     auth = start_connection
     location = URI.parse(response.location)
     assert_equal [ "https", "accounts.google.com", "/o/oauth2/v2/auth" ], [ location.scheme, location.host, location.path ]
-    assert_equal SETTINGS["GOOGLE_CLIENT_ID"], auth["client_id"]
-    assert_equal SETTINGS["GOOGLE_REDIRECT_URI"], auth["redirect_uri"]
+    assert_equal SETTINGS["YOUTUBE_CLIENT_ID"], auth["client_id"]
+    assert_equal SETTINGS["YOUTUBE_REDIRECT_URI"], auth["redirect_uri"]
     assert_equal "code", auth["response_type"]
     assert_equal "https://www.googleapis.com/auth/youtube.readonly", auth["scope"]
     assert_equal "offline", auth["access_type"]
     assert_equal "false", auth["include_granted_scopes"]
     assert_includes auth["prompt"].split, "select_account"
     assert_equal "S256", auth["code_challenge_method"]
-    refute_includes response.location, SETTINGS["GOOGLE_CLIENT_SECRET"]
+    refute_includes response.location, SETTINGS["YOUTUBE_CLIENT_SECRET"]
     refute_includes response.filtered_location, auth.fetch("state")
     assert_no_difference "User.count" do
       stub_exchange(auth)
@@ -146,8 +146,8 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
 
   test "no Google config keeps Discord available and blocks new links" do
     user = sign_in
-    SETTINGS.slice("GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI").each_key do |key|
-      ENV[key] = key == "GOOGLE_REDIRECT_URI" ? "https://other.example/not-the-callback" : nil
+    SETTINGS.slice("YOUTUBE_CLIENT_SECRET", "YOUTUBE_REDIRECT_URI").each_key do |key|
+      ENV[key] = key == "YOUTUBE_REDIRECT_URI" ? "https://other.example/not-the-callback" : nil
       get profile_path
       assert_select ".home-account p", "Signed in with Discord"
       assert_select "form[action='#{connect_youtube_path}']", count: 0
@@ -294,7 +294,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     user = sign_in
     begin_review(CHANNEL_A)
     submit_form(confirm_youtube_path)
-    ENV.delete("GOOGLE_CLIENT_SECRET")
+    ENV.delete("YOUTUBE_CLIENT_SECRET")
     follow_redirect!
     revoke = stub_revoke(status: 503)
     submit_form(disconnect_youtube_path)
@@ -359,8 +359,8 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
       verifier = params.delete("code_verifier")
       verifier && Base64.urlsafe_encode64(Digest::SHA256.digest(verifier), padding: false) == auth.fetch("code_challenge") &&
         params == { "grant_type" => "authorization_code", "code" => "google-code",
-                    "redirect_uri" => SETTINGS["GOOGLE_REDIRECT_URI"], "client_id" => SETTINGS["GOOGLE_CLIENT_ID"],
-                    "client_secret" => SETTINGS["GOOGLE_CLIENT_SECRET"] }
+                    "redirect_uri" => SETTINGS["YOUTUBE_REDIRECT_URI"], "client_id" => SETTINGS["YOUTUBE_CLIENT_ID"],
+                    "client_secret" => SETTINGS["YOUTUBE_CLIENT_SECRET"] }
     end.to_return_json(body: { access_token: ACCESS, refresh_token: REFRESH, token_type: "Bearer", scope: scope })
   end
 

@@ -11,7 +11,7 @@ class YoutubeOauth
   class InvalidGrant < StandardError; end
 
   def self.configured
-    client_id, secret, callback = ENV.values_at("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI")
+    client_id, secret, callback = ENV.values_at("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REDIRECT_URI")
     return unless client_id&.match?(/\A[A-Za-z0-9_-]+\.apps\.googleusercontent\.com\z/) && secret.present? && callback.present?
 
     uri = URI.parse(callback)

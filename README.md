@@ -61,8 +61,8 @@ sign-in option from Discord and does not connect YouTube.
    - `GOOGLE_SIGN_IN_CLIENT_ID`: the OAuth client ID.
    - `GOOGLE_SIGN_IN_CLIENT_SECRET`: the OAuth client secret. Supply it through
      Kamal `env.secret`, never through source control.
-4. Keep YouTube linking on its own `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-   and `GOOGLE_REDIRECT_URI` (`https://webeat.games/auth/youtube/callback`).
+4. Keep YouTube linking on its own `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`,
+   and `YOUTUBE_REDIRECT_URI` (`https://webeat.games/auth/youtube/callback`).
    Connecting a channel still happens only after sign-in, from the account page.
 5. Run `bin/rails db:migrate` and restart Rails. Open
    `http://localhost:3000/session/new` and choose **Continue with Google**.
@@ -81,15 +81,16 @@ Rails filtering does not cover them.
 
 ## Optional YouTube channel linking
 
-Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` for
+Set `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REDIRECT_URI` for
 Rails. Optionally set `YOUTUBE_PRIVACY_CONTACT` to a public, monitored email
 address; `/privacy` always lists the Discord community as the contact. Supply
 the client secret via private Kamal `env.secret`. The exact Web application
 OAuth redirect URI is `https://webeat.games/auth/youtube/callback` in production
-and `http://localhost:3000/auth/youtube/callback` in local testing. Use separate
-Google Cloud projects, enable **YouTube Data API v3**, and declare only
-`https://www.googleapis.com/auth/youtube.readonly`. No JavaScript origin or API
-key is required. Add testers under **Audience** for the test project.
+and `http://localhost:3000/auth/youtube/callback` in local testing. Use a
+separate Google Cloud OAuth client from Google sign-in, enable **YouTube Data
+API v3**, and declare only `https://www.googleapis.com/auth/youtube.readonly`.
+No JavaScript origin or API key is required. Add testers under **Audience** for
+the test project.
 
 Before public enablement, have the launch owner review the `/privacy` and `/terms`
 copy, verify `webeat.games` in Search Console, and complete Google
