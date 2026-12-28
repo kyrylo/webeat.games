@@ -14,6 +14,22 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Nunito;
+  src: url("nunito-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Nunito;
+  src: url("nunito-latin-700-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --badge-purple: #512691; /* Midtone sampled from the purple badge in the logo. */
@@ -24,7 +40,7 @@ body {
   margin: 0;
   background: var(--badge-purple);
   color: #fff;
-  font: 1rem/1.5 system-ui, sans-serif;
+  font: 1rem/1.5 Nunito, system-ui, sans-serif;
 }
 
 .home {
@@ -230,7 +246,7 @@ body {
 }
 
 .account-page h1 {
-  font: 700 clamp(1.75rem, 5vw, 2.75rem)/1.1 Oxanium, system-ui, sans-serif;
+  font: 700 clamp(1.75rem, 5vw, 2.75rem)/1.1 Nunito, system-ui, sans-serif;
 }
 
 .account-page .home-account {
