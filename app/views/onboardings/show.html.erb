@@ -13,8 +13,10 @@
 
 <main class="onboarding">
   <%= render "progress" %>
-  <%= image_tag "we-beat-games-logo-transparent.png", class: "onboarding-art",
-      alt: "An orange fox in a blue cap, framed by a purple circle",
-      width: 1408, height: 1408 %>
+  <% if @step == "welcome" %>
+    <%= image_tag "we-beat-games-logo-transparent.png", class: "onboarding-art",
+        alt: "An orange fox in a blue cap, framed by a purple circle",
+        width: 1408, height: 1408 %>
+  <% end %>
   <%= render @step %>
 </main>

@@ -66,6 +66,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     advance_onboarding_welcome
     assert_select "title", "Choose a nickname | We Beat Games"
     assert_select "h1", "Choose a nickname"
+    assert_select "img.onboarding-art", count: 0
     assert_select "input[name='user[nickname]']"
     assert_select "input[name='user[nickname]'][value=?]", "Copied Discord Name", count: 0
     assert_select "button", "Next"
@@ -76,6 +77,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "title", "Gender | We Beat Games"
     assert_select "h1", "Gender"
+    assert_select "img.onboarding-art", count: 0
     assert_select "p", "Optional"
     assert_select "select[name='user[gender]'] option[value=Male]"
     assert_select "select[name='user[gender]'] option[value=Female]"
@@ -89,10 +91,12 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "title", "Country | We Beat Games"
     assert_select "h1", "Country"
+    assert_select "img.onboarding-art", count: 0
     patch_onboarding(skip: "1")
     follow_redirect!
     assert_select "title", "Connect YouTube | We Beat Games"
     assert_select "h1", "Welcome, New Fox."
+    assert_select "img.onboarding-art", count: 0
     assert_select "button", "Skip for now"
 
     user.reload
