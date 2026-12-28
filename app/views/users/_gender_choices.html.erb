@@ -1,9 +1,4 @@
-<fieldset class="gender-choices">
-  <legend>Gender</legend>
-  <% User::GENDER_CHOICES.each do |choice| %>
-    <label class="gender-choice">
-      <%= radio_button_tag "user[gender]", choice, user.gender_choice == choice %>
-      <span><%= choice %></span>
-    </label>
-  <% end %>
-</fieldset>
+<label class="gender-field">
+  Gender
+  <%= select_tag "user[gender]", options_for_select(User::GENDER_CHOICES, user.gender_choice) %>
+</label>

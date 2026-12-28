@@ -77,10 +77,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "title", "Gender | We Beat Games"
     assert_select "h1", "Gender"
     assert_select "p", "Optional"
-    assert_select "input[type=radio][name='user[gender]'][value=Male]"
-    assert_select "input[type=radio][name='user[gender]'][value=Female]"
-    assert_select "input[type=radio][name='user[gender]'][value=Other]"
-    assert_select "input[type=radio][name='user[gender]'][value='Not specified'][checked=checked]"
+    assert_select "select[name='user[gender]'] option[value=Male]"
+    assert_select "select[name='user[gender]'] option[value=Female]"
+    assert_select "select[name='user[gender]'] option[value=Other]"
+    assert_select "select[name='user[gender]'] option[value='Not specified'][selected=selected]"
+    assert_select "input[type=radio]", count: 0
     assert_select "button", "Skip"
     assert_select "button", "Next"
 
@@ -193,6 +194,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Gender:", count: 0
     assert_select "p", text: "Country:", count: 0
     assert_select "p", text: "Gender: Not specified", count: 0
+    assert_select "select[name='user[gender]'] option[value=Male]"
+    assert_select "select[name='user[gender]'] option[value=Female]"
+    assert_select "select[name='user[gender]'] option[value=Other]"
+    assert_select "select[name='user[gender]'] option[value='Not specified'][selected=selected]"
+    assert_select "input[type=radio]", count: 0
     assert_select "p", text: /Gender and country are optional and public when provided/
   end
 

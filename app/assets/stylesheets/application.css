@@ -329,44 +329,28 @@ body {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-.gender-choices {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
+.gender-field select {
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
-}
-
-.gender-choices legend {
-  padding: 0;
-  margin-bottom: 0.15rem;
-}
-
-.onboarding-form label.gender-choice,
-.profile-form label.gender-choice,
-.gender-choice {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 3rem;
-  padding: 0.45rem 0.8rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
   border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.onboarding-form .gender-field select {
+  min-height: 3rem;
+  padding: 0.55rem 0.8rem;
   border-radius: 0.7rem;
-  cursor: pointer;
+  font-size: 1rem;
 }
 
-.gender-choice:has(input:checked) {
-  background: color-mix(in srgb, currentColor 14%, transparent);
-}
-
-.gender-choice input {
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: currentColor;
-}
-
-.gender-choice:has(input:focus-visible) {
+.gender-field select:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
