@@ -33,7 +33,7 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
     ApplicationController.allow_forgery_protection = @old_csrf
   end
 
-  test "only Discord signs in; Google links the exact channel only after a CSRF-protected confirmation" do
+  test "Discord signs in; Google links the exact channel only after a CSRF-protected confirmation" do
     get root_path
     assert_select "a[href='#{new_session_path}']", "Sign in"
     assert_select "button", text: "Continue with Discord", count: 0

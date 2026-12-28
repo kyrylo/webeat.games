@@ -2,7 +2,7 @@
 
 <main class="account-page">
   <h1>Privacy</h1>
-  <p>We Beat Games stores your Discord user ID to recognize your account at sign-in. A session cookie keeps you signed in and protects account actions.</p>
+  <p>We Beat Games stores your Discord user ID or Google user ID to recognize your account at sign-in. A session cookie keeps you signed in and protects account actions. Google sign-in does not connect YouTube.</p>
   <p>If you choose to connect YouTube, We Beat Games uses YouTube API Services to read the channel ID and title that Google returns. We display both so you can choose whether to link that channel. Google’s use of your data is described in the <%= link_to "Google Privacy Policy", "https://policies.google.com/privacy" %>.</p>
   <p>We keep the confirmed channel title and ID, the time they were last checked, and an encrypted Google refresh token so the link stays current. We discard the title and ID when you cancel or disconnect. The link is shown only in your We Beat Games account; we don’t publish or sell this data. We use Google credentials only to connect, recheck, or revoke the link. We do not retain Google access tokens.</p>
   <p>You can disconnect in your We Beat Games account to delete the channel link here and revoke our access. This does not delete anything on YouTube. You can also remove our access in <%= link_to "Google Account permissions", YoutubeOauth::PERMISSIONS_URL %>. We regularly check authorization and remove links we can no longer confirm.</p>

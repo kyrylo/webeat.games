@@ -41,6 +41,31 @@ Discord’s `identify` scope: no email, site password, bot installation, or Disc
 server membership is required. The account stores the Discord user ID, not
 provider tokens or profile details. Sign-out ends the We Beat Games session only.
 
+## Google sign-in
+
+Google sign-in uses the Basecamp `google_sign_in` gem, the same approach as
+[weuserails.com](https://github.com/kyrylo/weuserails.com). It is a separate
+sign-in option from Discord and does not connect YouTube.
+
+1. In [Google Auth Platform / Credentials](https://console.developers.google.com/apis/credentials),
+   create a **Web application** OAuth client for sign-in. Do not add YouTube
+   scopes to this client.
+2. Under **Authorized redirect URIs**, add the gem callback exactly:
+   - Production: `https://webeat.games/google_sign_in/callback`
+   - Local: `http://localhost:3000/google_sign_in/callback`
+3. Set these environment variables for the Rails process:
+   - `GOOGLE_SIGN_IN_CLIENT_ID`: the OAuth client ID.
+   - `GOOGLE_SIGN_IN_CLIENT_SECRET`: the OAuth client secret. Supply it through
+     Kamal `env.secret`, never through source control.
+4. Keep YouTube linking on its own `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+   and `GOOGLE_REDIRECT_URI` (`https://webeat.games/auth/youtube/callback`).
+   Connecting a channel still happens only after sign-in, from the account page.
+5. Run `bin/rails db:migrate` and restart Rails. Open
+   `http://localhost:3000/session/new` and choose **Continue with Google**.
+
+The account stores the Google user ID (`sub`), not the Google email, profile, or
+tokens. Google sign-in is hidden if the settings are missing or invalid.
+
 Rails filters the authorization code and state from its request logs. Private
 proxy access logs can still retain the callback query, including the short-lived,
 one-time code and state. Restrict access to those logs and avoid forwarding raw

@@ -6,6 +6,7 @@ class SessionsController < ApplicationController
     return redirect_to profile_path, status: :see_other if current_user
 
     @discord_sign_in = DiscordOauth.configured.present?
+    @google_sign_in = GoogleSignInConfig.configured?
     response.headers["Referrer-Policy"] = "same-origin"
   end
 

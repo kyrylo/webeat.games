@@ -10,6 +10,8 @@ gem "propshaft"
 gem "sqlite3", ">= 2.1"
 # Discord authorization code exchange and authenticated API requests.
 gem "oauth2", "~> 2.1"
+# Basecamp Google sign-in, matching weuserails.com.
+gem "google_sign_in"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

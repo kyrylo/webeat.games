@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resource :profile, only: :show
   post "auth/discord", to: "sessions#start", as: :discord_sign_in
   get "auth/discord/callback", to: "sessions#callback", as: :discord_callback
+  get "sign_in/google", to: "google_sessions#create", as: :sign_in_google
   post "account/youtube", to: "youtube_connections#start", as: :connect_youtube
   get "auth/youtube/callback", to: "youtube_connections#callback", as: :youtube_callback
   get "account/youtube/review", to: "youtube_connections#review", as: :review_youtube

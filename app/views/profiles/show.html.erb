@@ -12,7 +12,7 @@
     <p role="status"><%= flash[:notice] %></p>
   <% end %>
   <div class="home-account">
-    <p>Signed in with Discord</p>
+    <p>Signed in with <%= @sign_in_provider %></p>
     <% if @youtube_enabled || @youtube_connection %>
       <%= render "home/youtube" %>
     <% end %>

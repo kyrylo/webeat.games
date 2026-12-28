@@ -86,7 +86,7 @@ class YoutubeConnectionsController < ApplicationController
   def require_account
     return if current_user
 
-    redirect_to new_session_path, alert: "Sign in with Discord to connect YouTube.", status: :see_other
+    redirect_to new_session_path, alert: "Sign in to connect YouTube.", status: :see_other
   end
 
   def require_youtube

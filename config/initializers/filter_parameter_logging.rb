@@ -6,6 +6,7 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   :oauth_state, :pkce_verifier, :browser_session_id, :channel_title, :channel_id,
+  :id_token,
   /\A(?:code|state|code_verifier|error|error_description|error_uri|session_state)\z/
 ]
 

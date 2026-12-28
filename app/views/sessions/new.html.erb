@@ -11,9 +11,14 @@
   <% if flash[:notice] %>
     <p role="status"><%= flash[:notice] %></p>
   <% end %>
-  <% if @discord_sign_in %>
+  <% if @google_sign_in || @discord_sign_in %>
     <div class="home-account">
-      <%= button_to "Continue with Discord", discord_sign_in_path, form: { data: { turbo: false } } %>
+      <% if @google_sign_in %>
+        <%= google_sign_in_button "Continue with Google", proceed_to: sign_in_google_url, data: { turbo: false } %>
+      <% end %>
+      <% if @discord_sign_in %>
+        <%= button_to "Continue with Discord", discord_sign_in_path, form: { data: { turbo: false } } %>
+      <% end %>
     </div>
   <% end %>
   <p><%= link_to "Back to We Beat Games", root_path %></p>
