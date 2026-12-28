@@ -32,7 +32,7 @@ class GoogleSignInTest < ActionDispatch::IntegrationTest
   test "sign-in page offers Google and Discord without putting either on the homepage" do
     get root_path
     assert_response :success
-    assert_select "a[href='#{new_session_path}']", "Sign in"
+    assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
     assert_select "form", count: 0
     assert_select "button", text: "Continue with Google", count: 0
     assert_select "button", text: "Continue with Discord", count: 0
@@ -72,7 +72,7 @@ class GoogleSignInTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Account"
     assert_select ".home-account p", "Signed in with Google"
     get root_path
-    assert_select "a[href='#{profile_path}']", "Account"
+    assert_select "header.site-header a[href='#{profile_path}']", "Account"
     get profile_path
     post sign_out_path, params: { _method: "delete", authenticity_token: form_token(sign_out_path) }
     assert_redirected_to new_session_path

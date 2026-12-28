@@ -32,7 +32,7 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "a[href='#{new_session_path}']", "Sign in"
+    assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
     assert_select "form[action='#{discord_sign_in_path}']", count: 0
     assert_select "nav a[aria-label=Discord][href='https://discord.gg/ZjxGbSxHS']"
     assert_select "nav a[aria-label=GitHub][href='https://github.com/kyrylo/webeat.games']"
@@ -92,7 +92,7 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     assert_select ".home-account p", "Signed in with Discord"
     assert_select "form[action='#{discord_sign_in_path}']", count: 0
     get root_path
-    assert_select "a[href='#{profile_path}']", "Account"
+    assert_select "header.site-header a[href='#{profile_path}']", "Account"
     assert_select "form", count: 0
     get profile_path
     signed_in_session = request.session.id.public_id
@@ -265,11 +265,12 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
   def assert_sign_in_disabled
     get root_path
     assert_response :success
-    assert_select "a[href='#{new_session_path}']", count: 0
+    assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
     assert_select "form", count: 0
     assert_select "nav a", count: 2
     get new_session_path
     assert_response :success
+    assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
     assert_select "form[action='#{discord_sign_in_path}']", count: 0
     post discord_sign_in_path, params: { authenticity_token: css_select("meta[name=csrf-token]").sole["content"] }
     assert_response :not_found

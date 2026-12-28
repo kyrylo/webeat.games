@@ -36,10 +36,12 @@ installed. The renderer uses only the artwork and fonts checked into this repo.
    registered callback (e.g. `http://localhost:3000/session/new`, not `127.0.0.1`)
    and choose **Continue with Discord**.
 
-Sign-in is hidden if the settings are missing or invalid. It requests only
-Discord’s `identify` scope: no email, site password, bot installation, or Discord
-server membership is required. The account stores the Discord user ID, not
-provider tokens or profile details. Sign-out ends the We Beat Games session only.
+The header **Sign in** link is always shown when signed out. The Discord button
+on `/session/new` is hidden if the settings are missing or invalid. Sign-in
+requests only Discord’s `identify` scope: no email, site password, bot
+installation, or Discord server membership is required. The account stores the
+Discord user ID, not provider tokens or profile details. Sign-out ends the We
+Beat Games session only.
 
 ## Google sign-in
 
@@ -64,7 +66,8 @@ sign-in option from Discord and does not connect YouTube.
    `http://localhost:3000/session/new` and choose **Continue with Google**.
 
 The account stores the Google user ID (`sub`), not the Google email, profile, or
-tokens. Google sign-in is hidden if the settings are missing or invalid.
+tokens. The Google button on `/session/new` is hidden if the settings are missing
+or invalid. The header **Sign in** link still appears when signed out.
 
 Rails filters the authorization code and state from its request logs. Private
 proxy access logs can still retain the callback query, including the short-lived,

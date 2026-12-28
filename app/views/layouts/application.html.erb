@@ -25,6 +25,9 @@
   </head>
 
   <body>
+    <header class="site-header">
+      <%= link_to(current_user ? "Account" : "Sign in", current_user ? profile_path : new_session_path) %>
+    </header>
     <%= yield %>
   </body>
 </html>

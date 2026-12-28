@@ -16,8 +16,11 @@ class HomeTest < ActionDispatch::IntegrationTest
     assert_select ".speech-bubble > p.slogan + svg[aria-hidden=true] + nav.home-links", count: 1
     assert_select "main nav a", count: 2
     assert_select "form", count: 0
-    assert_select "a[href='#{new_session_path}']", count: 0
+    assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
     assert_select "a[href='#{profile_path}']", count: 0
+    assert_select "footer.site-policies", text: /A community for beating video games/, count: 0
+    refute_includes css_select("footer.site-policies").sole.text, "·"
+    assert_select "footer.site-policies a[href='#{new_session_path}']", count: 0
     assert_select "main nav a[aria-label='Discord'][href='https://discord.gg/ZjxGbSxHS']", text: "", count: 1 do
       assert_select "svg[aria-hidden=true] > path[d]", count: 1
     end
