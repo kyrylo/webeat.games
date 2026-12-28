@@ -317,16 +317,24 @@ class YoutubeConnectionTest < ActionDispatch::IntegrationTest
   def sign_in(discord_id = "9876543210", browser: self)
     stub_request(:post, "https://discord.com/api/oauth2/token").to_return_json(body: { access_token: "fake-discord-token" })
     stub_request(:get, "https://discord.com/api/v10/users/@me").to_return_json(body: { id: discord_id })
-    browser.get profile_path
-    if browser.response.body.include?("Signed in with Discord")
-      browser.post sign_out_path, params: { _method: "delete", authenticity_token: form_csrf(sign_out_path, browser) }
-      browser.follow_redirect!
-    end
     browser.get new_session_path
+    if browser.response.redirect?
+      browser.get profile_path
+      if browser.response.redirect?
+        browser.follow_redirect!
+      end
+      token = browser.css_select("form[action='#{sign_out_path}'] input[name=authenticity_token]").first&.[]("value") ||
+        browser.css_select("meta[name=csrf-token]").first["content"]
+      browser.post sign_out_path, params: { _method: "delete", authenticity_token: token }
+      browser.follow_redirect!
+      browser.get new_session_path
+    end
     browser.post discord_sign_in_path, params: { authenticity_token: form_csrf(discord_sign_in_path, browser) }
     auth = URI.decode_www_form(URI.parse(browser.response.location).query).to_h
     browser.get discord_callback_path, params: { code: "discord-code", state: auth.fetch("state"), iss: "https://discord.com" }
-    User.find_by!(discord_id: discord_id)
+    user = User.find_by!(discord_id: discord_id)
+    complete_onboarding(nickname: "Player #{discord_id[-4, 4]}", browser: browser) unless user.onboarding_complete?
+    user.reload
   end
 
   def form_csrf(path, browser = self)

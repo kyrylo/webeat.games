@@ -1,6 +1,7 @@
 class YoutubeConnectionsController < ApplicationController
   before_action :protect_account_response
   before_action :require_account
+  before_action :require_nickname
   before_action :require_youtube, only: %i[start callback review confirm]
 
   rescue_from ActiveRecord::StaleObjectError, ActiveRecord::RecordNotUnique, with: :connection_changed
@@ -62,6 +63,7 @@ class YoutubeConnectionsController < ApplicationController
     return connection_changed unless connection && matching_form?(connection)
 
     connection.confirm!
+    current_user.complete_youtube_onboarding!
     redirect_to profile_path, status: :see_other
   end
 
@@ -89,6 +91,12 @@ class YoutubeConnectionsController < ApplicationController
     redirect_to new_session_path, alert: "Sign in to connect YouTube.", status: :see_other
   end
 
+  def require_nickname
+    return if current_user.nickname.present?
+
+    redirect_to onboarding_path, status: :see_other
+  end
+
   def require_youtube
     @oauth = YoutubeOauth.configured
     head :not_found unless @oauth
@@ -111,6 +119,10 @@ class YoutubeConnectionsController < ApplicationController
     params[:connection_id] == connection.id.to_s
   end
 
+  def after_youtube_path
+    current_user.onboarding_complete? ? profile_path : onboarding_path
+  end
+
   def discard(connection, message = nil)
     connection.disconnect!
     connection_failed(message)
@@ -121,6 +133,6 @@ class YoutubeConnectionsController < ApplicationController
   end
 
   def connection_failed(message = nil)
-    redirect_to profile_path, alert: message || "YouTube connection didn’t complete. Please try again.", status: :see_other
+    redirect_to after_youtube_path, alert: message || "YouTube connection didn’t complete. Please try again.", status: :see_other
   end
 end

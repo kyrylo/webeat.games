@@ -1,0 +1,19 @@
+<% content_for :title, "Connect YouTube | We Beat Games" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<main class="account-page">
+  <h1>Welcome, <%= current_user.nickname %>.</h1>
+  <% if flash[:alert] %>
+    <p role="alert"><%= flash[:alert] %></p>
+  <% end %>
+  <p>Connect YouTube if you want to post beats. You can skip and continue as a viewer.</p>
+  <div class="home-account">
+    <% if @youtube_enabled || @youtube_connection %>
+      <%= render "home/youtube" %>
+    <% end %>
+    <%= button_to "Skip for now", skip_youtube_onboarding_path, form: { data: { turbo: false } } %>
+  </div>
+  <p><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
+</main>

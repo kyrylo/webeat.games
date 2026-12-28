@@ -42,8 +42,9 @@ are missing; clicking it then shows a configuration error. Production hides the
 Discord button if the settings are missing or invalid. Sign-in
 requests only Discord’s `identify` scope: no email, site password, bot
 installation, or Discord server membership is required. The account stores the
-Discord user ID, not provider tokens or profile details. Sign-out ends the We
-Beat Games session only.
+Discord user ID, not provider tokens or profile details. After the first
+sign-in, the player chooses a public nickname. Optional gender and country stay
+blank unless the player enters them. Sign-out ends the We Beat Games session only.
 
 ## Google sign-in
 
@@ -63,12 +64,14 @@ sign-in option from Discord and does not connect YouTube.
      Kamal `env.secret`, never through source control.
 4. Keep YouTube linking on its own `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`,
    and `YOUTUBE_REDIRECT_URI` (`https://webeat.games/auth/youtube/callback`).
-   Connecting a channel still happens only after sign-in, from the account page.
+   Connecting a channel still happens only after sign-in and a nickname. Onboarding
+   offers **Connect YouTube** or **Skip for now**. Skipping makes a viewer, who can
+   connect later from Account.
 5. Run `bin/rails db:migrate` and restart Rails. Open
    `http://localhost:3000/session/new` and choose **Continue with Google**.
 
 The account stores the Google user ID (`sub`), not the Google email, profile, or
-tokens. Local development always shows **Continue with Google** on `/session/new`,
+tokens. The nickname is typed during onboarding and is not copied from Google. Local development always shows **Continue with Google** on `/session/new`,
 even if the settings are missing; clicking it then shows a configuration error.
 Production hides the Google button if the settings are missing or invalid. The
 header **Sign in** link still appears when signed out.

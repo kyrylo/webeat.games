@@ -61,16 +61,21 @@ class GoogleSignInTest < ActionDispatch::IntegrationTest
   test "creates an account from the Google user ID and reuses it after sign-out" do
     assert_difference "User.count", 1 do
       finish_google_sign_in
-      assert_redirected_to profile_path
+      assert_redirected_to onboarding_path
     end
     user = User.find_by!(google_id: GOOGLE_ID)
     assert_nil user.discord_id
+    assert_nil user.nickname
     assert_equal user.id, request.session[:user_id]
     refute_includes request.session.to_hash.to_s, ID_TOKEN
 
     follow_redirect!
+    assert_select "h1", "Choose a nickname"
+    complete_onboarding(nickname: "Google Fox")
+    follow_redirect!
     assert_select "h1", "Account"
     assert_select ".home-account p", "Signed in with Google"
+    assert_select ".home-account p", "Nickname: Google Fox"
     get root_path
     assert_select "header.site-header a[href='#{profile_path}']", "Account"
     get profile_path
@@ -79,12 +84,16 @@ class GoogleSignInTest < ActionDispatch::IntegrationTest
 
     assert_no_difference "User.count" do
       finish_google_sign_in
+      assert_redirected_to profile_path
     end
     assert_equal user.id, request.session[:user_id]
   end
 
   test "Google sign-in does not start YouTube linking" do
     finish_google_sign_in
+    follow_redirect!
+    assert_select "form[action='#{connect_youtube_path}']", count: 0
+    complete_onboarding(nickname: "Viewer Fox")
     follow_redirect!
     assert_select "form[action='#{connect_youtube_path}']", count: 0
     assert_nil User.find_by!(google_id: GOOGLE_ID).youtube_connection

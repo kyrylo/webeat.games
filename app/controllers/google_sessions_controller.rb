@@ -15,7 +15,7 @@ class GoogleSessionsController < ApplicationController
     user = User.find_or_create_by!(google_id: google_id)
     reset_session
     session[:user_id] = user.id
-    redirect_to profile_path, status: :see_other
+    redirect_to after_sign_in_path, status: :see_other
   end
 
   private

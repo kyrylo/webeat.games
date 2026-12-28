@@ -273,3 +273,52 @@ body {
 .account-page:has(.youtube-channel) {
   text-align: center;
 }
+
+.profile-form {
+  display: grid;
+  justify-items: stretch;
+  gap: 0.75rem;
+  width: min(100%, 24rem);
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.home-account .profile-form {
+  justify-self: center;
+}
+
+.profile-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.profile-form input[type="text"] {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.profile-form input[type="text"]:focus-visible,
+.profile-form button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.profile-form button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-form button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}

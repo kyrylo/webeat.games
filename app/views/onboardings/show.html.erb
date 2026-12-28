@@ -1,0 +1,28 @@
+<% content_for :title, "Choose a nickname | We Beat Games" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<main class="account-page">
+  <h1>Choose a nickname</h1>
+  <% if @user.errors.any? %>
+    <p role="alert"><%= @user.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <p>Your nickname is public. Gender and country are optional and public when provided. Leave them blank to store nothing.</p>
+  <%= form_with model: @user, url: onboarding_path, method: :patch, class: "profile-form" do |form| %>
+    <label>
+      Nickname
+      <%= form.text_field :nickname, required: true, maxlength: User::NICKNAME_MAX, autocomplete: "nickname" %>
+    </label>
+    <label>
+      Gender (optional)
+      <%= form.text_field :gender, maxlength: User::GENDER_MAX, autocomplete: "off" %>
+    </label>
+    <label>
+      Country (optional)
+      <%= form.text_field :country, maxlength: User::COUNTRY_MAX, autocomplete: "off" %>
+    </label>
+    <%= form.button "Save nickname" %>
+  <% end %>
+  <p><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
+</main>

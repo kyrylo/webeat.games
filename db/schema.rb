@@ -10,12 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_031500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   create_table "users", force: :cascade do |t|
     t.string "discord_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "google_id"
+    t.string "nickname"
+    t.string "gender"
+    t.string "country"
+    t.datetime "onboarding_completed_at"
+    t.index "lower(nickname)", name: "index_users_on_lower_nickname", unique: true, where: "nickname IS NOT NULL"
     t.index ["discord_id"], name: "index_users_on_discord_id", unique: true
     t.index ["google_id"], name: "index_users_on_google_id", unique: true
   end

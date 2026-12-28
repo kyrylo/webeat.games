@@ -11,8 +11,34 @@
   <% if flash[:notice] %>
     <p role="status"><%= flash[:notice] %></p>
   <% end %>
+  <% if current_user.errors.any? %>
+    <p role="alert"><%= current_user.errors.full_messages.to_sentence %></p>
+  <% end %>
   <div class="home-account">
     <p>Signed in with <%= @sign_in_provider %></p>
+    <p>Nickname: <%= current_user.nickname %></p>
+    <% if current_user.gender.present? %>
+      <p>Gender: <%= current_user.gender %></p>
+    <% end %>
+    <% if current_user.country.present? %>
+      <p>Country: <%= current_user.country %></p>
+    <% end %>
+    <%= form_with model: current_user, url: profile_path, method: :patch, class: "profile-form" do |form| %>
+      <p>Nickname is public. Gender and country are optional and public when provided. Leave them blank to store nothing.</p>
+      <label>
+        Nickname
+        <%= form.text_field :nickname, required: true, maxlength: User::NICKNAME_MAX, autocomplete: "nickname" %>
+      </label>
+      <label>
+        Gender (optional)
+        <%= form.text_field :gender, maxlength: User::GENDER_MAX, autocomplete: "off" %>
+      </label>
+      <label>
+        Country (optional)
+        <%= form.text_field :country, maxlength: User::COUNTRY_MAX, autocomplete: "off" %>
+      </label>
+      <%= form.button "Save profile" %>
+    <% end %>
     <% if @youtube_enabled || @youtube_connection %>
       <%= render "home/youtube" %>
     <% end %>

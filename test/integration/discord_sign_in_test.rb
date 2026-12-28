@@ -71,13 +71,16 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
   test "creates an account without email or guild data and reuses it by Discord ID after sign-out" do
     authorization = start_sign_in
     anonymous_session = request.session.id.public_id
-    stub_discord(authorization, { id: DISCORD_ID })
+    stub_discord(authorization, { id: DISCORD_ID, username: "CopiedName" })
 
     assert_difference "User.count", 1 do
       finish_sign_in(authorization)
-      assert_redirected_to profile_path
+      assert_redirected_to onboarding_path
     end
     user = User.find_by!(discord_id: DISCORD_ID)
+    assert_nil user.nickname
+    assert_nil user.gender
+    assert_nil user.country
     assert_not_equal anonymous_session, request.session.id.public_id
     assert_equal user.id, request.session[:user_id]
     assert_nil request.session[:discord_oauth]
@@ -88,8 +91,14 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     refute_includes request.filtered_path, authorization.fetch("state")
 
     follow_redirect!
+    assert_select "title", "Choose a nickname | We Beat Games"
+    assert_select "h1", "Choose a nickname"
+    assert_select "input[name='user[nickname]'][value='CopiedName']", count: 0
+    complete_onboarding(nickname: "Fox Player")
+    follow_redirect!
     assert_select "h1", "Account"
     assert_select ".home-account p", "Signed in with Discord"
+    assert_select ".home-account p", "Nickname: Fox Player"
     assert_select "form[action='#{discord_sign_in_path}']", count: 0
     get root_path
     assert_select "header.site-header a[href='#{profile_path}']", "Account"
@@ -107,8 +116,10 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     stub_discord(authorization, { id: DISCORD_ID, username: "renamed", primary_guild: nil })
     assert_no_difference "User.count" do
       finish_sign_in(authorization)
+      assert_redirected_to profile_path
     end
     assert_equal user.id, request.session[:user_id]
+    assert_equal "Fox Player", user.reload.nickname
   end
 
   test "SQLite enforces unique Discord IDs" do

@@ -3,7 +3,7 @@ class SessionsController < ApplicationController
   before_action :require_discord, only: %i[start callback]
 
   def new
-    return redirect_to profile_path, status: :see_other if current_user
+    return redirect_to after_sign_in_path, status: :see_other if current_user
 
     @discord_sign_in = DiscordOauth.offered?
     @google_sign_in = GoogleSignInConfig.offered?
@@ -34,7 +34,7 @@ class SessionsController < ApplicationController
     user = User.find_or_create_by!(discord_id: discord_id)
     reset_session
     session[:user_id] = user.id
-    redirect_to profile_path, status: :see_other
+    redirect_to after_sign_in_path, status: :see_other
   end
 
   def destroy

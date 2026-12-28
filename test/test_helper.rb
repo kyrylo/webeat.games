@@ -18,5 +18,18 @@ module ActiveSupport
     ensure
       Rails.env = previous
     end
+
+    def complete_onboarding(nickname: "Player One", gender: "", country: "", browser: self)
+      browser.get onboarding_path
+      token = browser.css_select("form[action='#{onboarding_path}'] input[name=authenticity_token]").first&.[]("value")
+      params = { user: { nickname: nickname, gender: gender, country: country } }
+      params[:authenticity_token] = token if token
+      browser.patch onboarding_path, params: params
+      browser.follow_redirect! if browser.response.redirect?
+      skip_token = browser.css_select("form[action='#{skip_youtube_onboarding_path}'] input[name=authenticity_token]").first&.[]("value")
+      skip_params = {}
+      skip_params[:authenticity_token] = skip_token if skip_token
+      browser.post skip_youtube_onboarding_path, params: skip_params
+    end
   end
 end

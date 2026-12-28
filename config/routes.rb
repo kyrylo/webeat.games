@@ -1,7 +1,10 @@
 Rails.application.routes.draw do
   root "home#show"
   get "session/new", to: "sessions#new", as: :new_session
-  resource :profile, only: :show
+  resource :profile, only: %i[show update]
+  resource :onboarding, only: %i[show update] do
+    post :skip_youtube
+  end
   post "auth/discord", to: "sessions#start", as: :discord_sign_in
   get "auth/discord/callback", to: "sessions#callback", as: :discord_callback
   get "sign_in/google", to: "google_sessions#create", as: :sign_in_google
