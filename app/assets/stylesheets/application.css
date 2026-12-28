@@ -279,6 +279,7 @@ body {
   justify-items: stretch;
   gap: 0.75rem;
   width: min(100%, 24rem);
+  max-width: 100%;
   margin-top: 1rem;
   text-align: left;
 }
@@ -290,9 +291,14 @@ body {
 .profile-form label {
   display: grid;
   gap: 0.25rem;
+  min-width: 0;
 }
 
 .profile-form input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 2.75rem;
   padding: 0.45rem 0.7rem;
   border: 1px solid currentColor;
@@ -321,4 +327,179 @@ body {
 
 .profile-form button:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.onboarding {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  color: var(--cream);
+  text-align: center;
+}
+
+.onboarding-progress {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-progress li {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cream) 35%, transparent);
+}
+
+.onboarding-progress li.is-complete,
+.onboarding-progress li.is-current {
+  background: var(--cream);
+}
+
+.onboarding-progress li.is-current {
+  width: 1.35rem;
+}
+
+.onboarding-art {
+  display: block;
+  width: min(11.5rem, 52vw);
+  height: auto;
+  margin: 0.25rem 0 1rem;
+}
+
+.onboarding-copy {
+  width: min(100%, 24rem);
+}
+
+.onboarding-copy h1 {
+  margin: 0 0 0.4rem;
+  font: 700 clamp(1.75rem, 7vw, 2.5rem)/1.1 Nunito, system-ui, sans-serif;
+  text-wrap: balance;
+}
+
+.onboarding-copy p {
+  margin: 0 0 0.75rem;
+}
+
+.onboarding-form {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 24rem);
+  max-width: 100%;
+  margin-top: 0.5rem;
+  text-align: left;
+}
+
+.onboarding-form label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.onboarding-form input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.onboarding-form input[type="text"]:focus-visible,
+.onboarding-nav button:focus-visible,
+.onboarding-nav input[type="submit"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.onboarding-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: min(100%, 24rem);
+  margin-top: auto;
+  padding-top: 1.25rem;
+}
+
+.onboarding-nav form {
+  margin: 0;
+}
+
+.onboarding-back,
+.onboarding-skip,
+.onboarding-next,
+.onboarding-nav input[type="submit"] {
+  min-height: 3rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.onboarding-back,
+.onboarding-skip {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.onboarding-next,
+.onboarding-nav input.onboarding-next,
+.onboarding-nav .onboarding-next {
+  flex: 1 1 8rem;
+  border: 0;
+  background: var(--cream);
+  color: var(--badge-purple);
+}
+
+.onboarding-back:hover,
+.onboarding-skip:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.onboarding-youtube {
+  width: min(100%, 24rem);
+}
+
+.onboarding-youtube .youtube-account,
+.onboarding-youtube .youtube-consent,
+.onboarding-youtube .home-account {
+  width: 100%;
+}
+
+.onboarding-policies {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+}
+
+.onboarding-policies a,
+.onboarding-youtube a {
+  color: inherit;
+}
+
+@media (min-width: 40rem) {
+  .onboarding {
+    justify-content: center;
+    padding-block: 2.5rem;
+  }
+
+  .onboarding-nav {
+    margin-top: 1.5rem;
+  }
 }

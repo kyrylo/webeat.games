@@ -91,8 +91,8 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     refute_includes request.filtered_path, authorization.fetch("state")
 
     follow_redirect!
-    assert_select "title", "Choose a nickname | We Beat Games"
-    assert_select "h1", "Choose a nickname"
+    assert_select "title", "Welcome | We Beat Games"
+    assert_select "h1", "Welcome"
     assert_select "input[name='user[nickname]'][value='CopiedName']", count: 0
     complete_onboarding(nickname: "Fox Player")
     follow_redirect!

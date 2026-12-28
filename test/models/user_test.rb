@@ -18,4 +18,18 @@ class UserTest < ActiveSupport::TestCase
     user.nickname = "Good Name"
     assert user.valid?
   end
+
+  test "onboarding starts at welcome and resumes YouTube after a nickname" do
+    user = User.new(discord_id: "1")
+    assert_equal "welcome", user.current_onboarding_step
+
+    user.nickname = "Fox"
+    assert_equal "youtube", user.current_onboarding_step
+
+    user.onboarding_step = "gender"
+    assert_equal "gender", user.current_onboarding_step
+
+    user.onboarding_completed_at = Time.current
+    assert_nil user.current_onboarding_step
+  end
 end

@@ -43,8 +43,9 @@ Discord button if the settings are missing or invalid. Sign-in
 requests only Discord’s `identify` scope: no email, site password, bot
 installation, or Discord server membership is required. The account stores the
 Discord user ID, not provider tokens or profile details. After the first
-sign-in, the player chooses a public nickname. Optional gender and country stay
-blank unless the player enters them. Sign-out ends the We Beat Games session only.
+sign-in, onboarding walks through mobile-friendly screens: welcome, nickname,
+optional gender, optional country, then YouTube. Optional fields stay blank
+unless the player enters them. Sign-out ends the We Beat Games session only.
 
 ## Google sign-in
 

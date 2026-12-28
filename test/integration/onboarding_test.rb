@@ -47,13 +47,54 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_redirected_to onboarding_path
     get onboarding_path
     assert_response :success
-    assert_select "title", "Choose a nickname | We Beat Games"
-    assert_select "input[name='user[nickname]']"
-    assert_select "input[name='user[nickname]'][value=?]", "Copied Discord Name", count: 0
-    assert_select "p", text: /Gender and country are optional and public when provided/
+    assert_select "title", "Welcome | We Beat Games"
+    assert_select "h1", "Welcome"
+    assert_select "button.onboarding-next", "Next"
+    assert_select "img.onboarding-art"
+    assert_select "header.site-header", count: 0
+    refute_match(/Your nickname is public/, response.body)
+    refute_match(/Leave them blank to store nothing/, response.body)
+    refute_match(/Gender and country are optional and public when provided/, response.body)
     assert_nil user.reload.nickname
     assert_nil user.gender
     assert_nil user.country
+  end
+
+  test "onboarding screens collect nickname, optional gender, and optional country" do
+    user = sign_in_user
+    get onboarding_path
+    advance_onboarding_welcome
+    assert_select "title", "Choose a nickname | We Beat Games"
+    assert_select "h1", "Choose a nickname"
+    assert_select "input[name='user[nickname]']"
+    assert_select "input[name='user[nickname]'][value=?]", "Copied Discord Name", count: 0
+    assert_select "button", "Next"
+    refute_match(/Your nickname is public/, response.body)
+
+    patch_onboarding(user: { nickname: "  New Fox  " })
+    assert_redirected_to onboarding_path
+    follow_redirect!
+    assert_select "title", "Gender | We Beat Games"
+    assert_select "h1", "Gender"
+    assert_select "p", "Optional"
+    assert_select "button", "Skip"
+    assert_select "button", "Next"
+
+    patch_onboarding(user: { gender: "  " })
+    follow_redirect!
+    assert_select "title", "Country | We Beat Games"
+    assert_select "h1", "Country"
+    patch_onboarding(skip: "1")
+    follow_redirect!
+    assert_select "title", "Connect YouTube | We Beat Games"
+    assert_select "h1", "Welcome, New Fox."
+    assert_select "button", "Skip for now"
+
+    user.reload
+    assert_equal "New Fox", user.nickname
+    assert_nil user.gender
+    assert_nil user.country
+    assert_equal "youtube", user.onboarding_step
   end
 
   test "nickname is required, unique, and typed by the player" do
@@ -61,39 +102,43 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     user = sign_in_user
 
     get onboarding_path
-    patch onboarding_path, params: { authenticity_token: form_token(onboarding_path), user: { nickname: "   ", gender: "", country: "" } }
+    advance_onboarding_welcome
+    patch_onboarding(user: { nickname: "   " })
     assert_response :unprocessable_entity
     assert_select "[role=alert]", /Nickname is required/
     assert_nil user.reload.nickname
 
     get onboarding_path
-    patch onboarding_path, params: { authenticity_token: form_token(onboarding_path), user: { nickname: "Taken Fox", gender: "", country: "" } }
+    patch_onboarding(user: { nickname: "Taken Fox" })
     assert_response :unprocessable_entity
     assert_select "[role=alert]", /taken/
     assert_nil user.reload.nickname
 
     get onboarding_path
-    patch onboarding_path, params: { authenticity_token: form_token(onboarding_path), user: { nickname: "  New Fox  ", gender: "  ", country: "" } }
+    patch_onboarding(user: { nickname: "  New Fox  " })
     assert_redirected_to onboarding_path
     user.reload
     assert_equal "New Fox", user.nickname
-    assert_nil user.gender
-    assert_nil user.country
     follow_redirect!
-    assert_select "title", "Connect YouTube | We Beat Games"
-    assert_select "h1", "Welcome, New Fox."
-    assert_select "button", "Skip for now"
+    assert_select "h1", "Gender"
+  end
+
+  test "Back returns to the previous onboarding screen" do
+    sign_in_user
+    get onboarding_path
+    advance_onboarding_welcome
+    patch_onboarding(user: { nickname: "Back Fox" })
+    follow_redirect!
+    post back_onboarding_path, params: { authenticity_token: form_token(back_onboarding_path) }
+    assert_redirected_to onboarding_path
+    follow_redirect!
+    assert_select "h1", "Choose a nickname"
+    assert_select "input[name='user[nickname]'][value=?]", "Back Fox"
   end
 
   test "skipping YouTube makes a viewer who can connect later from Account" do
     user = sign_in_user
-    get onboarding_path
-    patch onboarding_path, params: {
-      authenticity_token: form_token(onboarding_path),
-      user: { nickname: "Stand Fox", gender: "fox", country: "Philippines" }
-    }
-    follow_redirect!
-    post skip_youtube_onboarding_path, params: { authenticity_token: form_token(skip_youtube_onboarding_path) }
+    complete_onboarding(nickname: "Stand Fox", gender: "fox", country: "Philippines")
     assert_redirected_to profile_path
     follow_redirect!
     assert_select "[role=status]", "You’re in. Watch beats, keep a quest list, and cheer a finish. Connect YouTube later if you want to post one."

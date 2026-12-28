@@ -1,0 +1,11 @@
+<div class="onboarding-copy">
+  <h1>Welcome</h1>
+  <p>Set up your player, then jump in.</p>
+</div>
+
+<%= form_with url: onboarding_path, method: :patch, html: { id: "onboarding-form" } do %>
+<% end %>
+
+<div class="onboarding-nav">
+  <button type="submit" form="onboarding-form" class="onboarding-next">Next</button>
+</div>

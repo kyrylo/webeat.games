@@ -3,6 +3,7 @@ class User < ApplicationRecord
   GENDER_MAX = 40
   COUNTRY_MAX = 56
   NICKNAME_FORMAT = /\A[\p{L}\p{N}]+(?:[ '\-_.][\p{L}\p{N}]+)*\z/
+  ONBOARDING_STEPS = %w[welcome nickname gender country youtube].freeze
 
   has_one :youtube_connection, inverse_of: :user
 
@@ -12,6 +13,7 @@ class User < ApplicationRecord
   validates :nickname, length: { maximum: NICKNAME_MAX }, format: { with: NICKNAME_FORMAT, message: "can use letters, numbers, spaces, and . _ - '" }, allow_nil: true
   validates :gender, length: { maximum: GENDER_MAX }, allow_nil: true
   validates :country, length: { maximum: COUNTRY_MAX }, allow_nil: true
+  validates :onboarding_step, inclusion: { in: ONBOARDING_STEPS }, allow_nil: true
   validate :provider_identity
 
   def sign_in_provider
@@ -20,6 +22,18 @@ class User < ApplicationRecord
 
   def onboarding_complete?
     nickname.present? && onboarding_completed_at.present?
+  end
+
+  def current_onboarding_step
+    return if onboarding_complete?
+
+    if nickname.blank?
+      onboarding_step == "nickname" ? "nickname" : "welcome"
+    elsif ONBOARDING_STEPS.include?(onboarding_step)
+      onboarding_step
+    else
+      "youtube"
+    end
   end
 
   def complete_youtube_onboarding!

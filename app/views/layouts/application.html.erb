@@ -25,9 +25,11 @@
   </head>
 
   <body>
-    <header class="site-header">
-      <%= link_to(current_user ? "Account" : "Sign in", current_user ? profile_path : new_session_path) %>
-    </header>
+    <% unless content_for?(:hide_header) %>
+      <header class="site-header">
+        <%= link_to(current_user ? "Account" : "Sign in", current_user ? profile_path : new_session_path) %>
+      </header>
+    <% end %>
     <%= yield %>
   </body>
 </html>

@@ -70,7 +70,7 @@ class GoogleSignInTest < ActionDispatch::IntegrationTest
     refute_includes request.session.to_hash.to_s, ID_TOKEN
 
     follow_redirect!
-    assert_select "h1", "Choose a nickname"
+    assert_select "h1", "Welcome"
     complete_onboarding(nickname: "Google Fox")
     follow_redirect!
     assert_select "h1", "Account"

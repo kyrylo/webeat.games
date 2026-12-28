@@ -1,0 +1,9 @@
+<% current_index = User::ONBOARDING_STEPS.index(@step) %>
+<ol class="onboarding-progress" aria-label="Onboarding progress">
+  <% User::ONBOARDING_STEPS.each_with_index do |step, index| %>
+    <% classes = [] %>
+    <% classes << "is-complete" if index < current_index %>
+    <% classes << "is-current" if index == current_index %>
+    <li class="<%= classes.join(" ") %>" <% if index == current_index %>aria-current="step"<% end %>></li>
+  <% end %>
+</ol>

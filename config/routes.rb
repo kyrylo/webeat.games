@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   get "session/new", to: "sessions#new", as: :new_session
   resource :profile, only: %i[show update]
   resource :onboarding, only: %i[show update] do
+    post :back
     post :skip_youtube
   end
   post "auth/discord", to: "sessions#start", as: :discord_sign_in
