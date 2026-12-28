@@ -5,8 +5,9 @@ class SessionsController < ApplicationController
   def new
     return redirect_to profile_path, status: :see_other if current_user
 
-    @discord_sign_in = DiscordOauth.configured.present?
-    @google_sign_in = GoogleSignInConfig.configured?
+    @discord_sign_in = DiscordOauth.offered?
+    @google_sign_in = GoogleSignInConfig.offered?
+    @google_sign_in_configured = GoogleSignInConfig.configured?
     response.headers["Referrer-Policy"] = "same-origin"
   end
 
@@ -50,7 +51,13 @@ class SessionsController < ApplicationController
 
   def require_discord
     @discord = DiscordOauth.configured
-    head :not_found unless @discord
+    return if @discord
+
+    if DiscordOauth.offered?
+      redirect_to new_session_path, alert: DiscordOauth::MISSING_CREDENTIALS, status: :see_other
+    else
+      head :not_found
+    end
   end
 
   def valid_state?(pending)

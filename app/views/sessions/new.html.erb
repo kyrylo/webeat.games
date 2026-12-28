@@ -14,7 +14,11 @@
   <% if @google_sign_in || @discord_sign_in %>
     <div class="home-account">
       <% if @google_sign_in %>
-        <%= google_sign_in_button "Continue with Google", proceed_to: sign_in_google_url, data: { turbo: false } %>
+        <% if @google_sign_in_configured %>
+          <%= google_sign_in_button "Continue with Google", proceed_to: sign_in_google_url, data: { turbo: false } %>
+        <% else %>
+          <%= button_to "Continue with Google", sign_in_google_path, method: :get, form: { data: { turbo: false } } %>
+        <% end %>
       <% end %>
       <% if @discord_sign_in %>
         <%= button_to "Continue with Discord", discord_sign_in_path, form: { data: { turbo: false } } %>

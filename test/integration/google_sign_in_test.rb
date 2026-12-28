@@ -117,6 +117,38 @@ class GoogleSignInTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "development shows Google and Discord buttons without credentials and explains a click" do
+    SETTINGS.each_key { |key| ENV.delete(key) }
+    GoogleSignIn.client_id = nil
+    GoogleSignIn.client_secret = nil
+
+    with_rails_env("development") do
+      get new_session_path
+      assert_response :success
+      assert_select "title", "Sign in | We Beat Games"
+      assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
+      assert_select "button", "Continue with Google"
+      assert_select "button", "Continue with Discord"
+      assert_select "form[action='#{google_sign_in.authorization_path}']", count: 0
+
+      get sign_in_google_path
+      assert_redirected_to new_session_path
+      follow_redirect!
+      assert_select "[role=alert]", GoogleSignInConfig::MISSING_CREDENTIALS
+      refute_includes response.body, "GOOGLE_SIGN_IN_CLIENT_SECRET="
+
+      post discord_sign_in_path, params: { authenticity_token: css_select("meta[name=csrf-token]").sole["content"] }
+      assert_redirected_to new_session_path
+      follow_redirect!
+      assert_select "[role=alert]", DiscordOauth::MISSING_CREDENTIALS
+
+      post google_sign_in.authorization_path, params: { proceed_to: sign_in_google_url }
+      assert_redirected_to "/session/new"
+      follow_redirect!
+      assert_select "[role=alert]", GoogleSignInConfig::MISSING_CREDENTIALS
+    end
+  end
+
   private
 
   def form_token(path)

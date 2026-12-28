@@ -206,6 +206,23 @@ class DiscordSignInTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "development shows Discord sign-in without credentials and explains a click" do
+    SETTINGS.each_key { |key| ENV.delete(key) }
+
+    with_rails_env("development") do
+      get new_session_path
+      assert_response :success
+      assert_select "header.site-header a[href='#{new_session_path}']", "Sign in"
+      assert_select "form[action='#{discord_sign_in_path}'] button", "Continue with Discord"
+
+      post discord_sign_in_path, params: { authenticity_token: form_token(discord_sign_in_path) }
+      assert_redirected_to new_session_path
+      follow_redirect!
+      assert_select "[role=alert]", DiscordOauth::MISSING_CREDENTIALS
+      refute_includes response.body, "DISCORD_CLIENT_SECRET="
+    end
+  end
+
   test "missing credentials and invalid callback settings hide sign-in and reject direct requests" do
     ENV.delete("DISCORD_CLIENT_SECRET")
     assert_sign_in_disabled

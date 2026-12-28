@@ -33,7 +33,13 @@ class GoogleSessionsController < ApplicationController
   end
 
   def require_google_sign_in
-    google_sign_in_failed unless GoogleSignInConfig.configured?
+    return if GoogleSignInConfig.configured?
+
+    if GoogleSignInConfig.offered?
+      redirect_to new_session_path, alert: GoogleSignInConfig::MISSING_CREDENTIALS, status: :see_other
+    else
+      google_sign_in_failed
+    end
   end
 
   def protect_auth_response

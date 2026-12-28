@@ -3,6 +3,8 @@ class DiscordOauth
   CALLBACK_PATH = "/auth/discord/callback"
   SNOWFLAKE = /\A[1-9][0-9]{0,19}\z/
 
+  MISSING_CREDENTIALS = "Discord sign-in isn’t configured. Set DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, and DISCORD_REDIRECT_URI, then restart the app."
+
   def self.configured
     client_id = ENV["DISCORD_CLIENT_ID"]
     client_secret = ENV["DISCORD_CLIENT_SECRET"]
@@ -13,6 +15,10 @@ class DiscordOauth
     new(client_id, client_secret, redirect_uri)
   rescue URI::Error
     nil
+  end
+
+  def self.offered?
+    configured.present? || Rails.env.development?
   end
 
   def self.allowed_redirect?(uri)

@@ -11,5 +11,12 @@ module ActiveSupport
     fixtures :all
 
     # Add more helper methods to be used by all tests here...
+    def with_rails_env(name)
+      previous = Rails.env
+      Rails.env = name
+      yield
+    ensure
+      Rails.env = previous
+    end
   end
 end
