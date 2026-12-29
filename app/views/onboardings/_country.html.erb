@@ -1,16 +1,12 @@
 <div class="onboarding-copy">
   <h1>Country</h1>
-  <p>Optional</p>
   <% if @user.errors.any? %>
     <p role="alert"><%= @user.errors.full_messages.to_sentence %></p>
   <% end %>
 </div>
 
-<%= form_with model: @user, url: onboarding_path, method: :patch, class: "onboarding-form", html: { id: "onboarding-form" } do |form| %>
-  <label>
-    Country
-    <%= form.text_field :country, maxlength: User::COUNTRY_MAX, autocomplete: "country-name" %>
-  </label>
+<%= form_with model: @user, url: onboarding_path, method: :patch, class: "onboarding-form", html: { id: "onboarding-form" } do %>
+  <%= render "users/country_choices", user: @user %>
 <% end %>
 
 <div class="onboarding-nav">

@@ -80,7 +80,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "title", "Gender | We Beat Games"
     assert_select "h1", "Gender"
     assert_select "img.onboarding-art", count: 0
-    assert_select "p", "Optional"
+    assert_select "p", text: "Optional", count: 0
     assert_select "select[name='user[gender]'] option[value=Male]"
     assert_select "select[name='user[gender]'] option[value=Female]"
     assert_select "select[name='user[gender]'] option[value=Other]"
@@ -96,6 +96,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "title", "Country | We Beat Games"
     assert_select "h1", "Country"
     assert_select "img.onboarding-art", count: 0
+    assert_select "p", text: "Optional", count: 0
+    assert_select "select[name='user[country]'] option[value='']", "Not specified"
+    assert_select "select[name='user[country]'] option[value=Philippines]"
+    assert_select "select[name='user[country]'] option[value=Japan]"
+    assert_select "img.country-flag[src*='circle-flags/ph']"
     assert_select "button.onboarding-back[aria-label=Back]"
     assert_equal %w[Next Skip], css_select(".onboarding-nav button").map { |button| button.text.strip }
     patch_onboarding(skip: "1")
@@ -178,7 +183,8 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "[role=status]", "You’re in. Watch beats, keep a quest list, and cheer a finish. Connect YouTube later if you want to post one."
     assert_select "p", "Nickname: Stand Fox"
     assert_select "p", "Gender: Female"
-    assert_select "p", "Country: Philippines"
+    assert_select "p.account-country", /Country: Philippines/
+    assert_select "p.account-country img.country-flag[src*='circle-flags/ph']"
     user.reload
     assert user.onboarding_complete?
     assert_equal "Female", user.gender
@@ -212,7 +218,27 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "select[name='user[gender]'] option[value=Other]"
     assert_select "select[name='user[gender]'] option[value='Not specified'][selected=selected]"
     assert_select "input[type=radio]", count: 0
+    assert_select "select[name='user[country]'] option[value=''][selected=selected]"
+    assert_select "label", text: /Country \(optional\)/, count: 0
     assert_select "p", text: /Gender and country are optional and public when provided/
+  end
+
+  test "country rejects values outside the listed countries and stores a blank choice as nothing" do
+    user = sign_in_user
+    get onboarding_path
+    advance_onboarding_welcome
+    patch_onboarding(user: { nickname: "Country Fox" })
+    follow_redirect!
+    patch_onboarding(user: { gender: "Not specified" })
+    follow_redirect!
+    patch_onboarding(user: { country: "Narnia" })
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", /listed country/
+    assert_nil user.reload.country
+
+    patch_onboarding(user: { country: "" })
+    assert_redirected_to onboarding_path
+    assert_nil user.reload.country
   end
 
   test "onboarding and profile updates reject missing CSRF tokens" do

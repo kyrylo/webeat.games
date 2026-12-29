@@ -1,0 +1,32 @@
+<% selected = user.country.to_s %>
+<% listed = Country.names.include?(selected) %>
+<label class="country-field">
+  Country
+  <div class="country-picker" data-controller="country-picker">
+    <select name="user[country]" autocomplete="country-name" data-country-picker-target="select" data-action="change->country-picker#sync">
+      <option value="" <%= "selected" if selected.blank? %>>Not specified</option>
+      <% unless selected.blank? || listed %>
+        <option value="<%= selected %>" selected><%= selected %></option>
+      <% end %>
+      <% Country.all.each do |country| %>
+        <option value="<%= country.name %>" data-flag="<%= image_path("circle-flags/#{country.id}.svg") %>" <%= "selected" if selected == country.name %>><%= country.name %></option>
+      <% end %>
+    </select>
+    <button type="button" class="country-picker-button" data-country-picker-target="button" data-action="country-picker#toggle keydown->country-picker#buttonKey" aria-haspopup="listbox" aria-expanded="false">
+      <img class="country-flag" data-country-picker-target="flag" alt="" width="24" height="24" hidden>
+      <span data-country-picker-target="label"><%= selected.presence || "Not specified" %></span>
+    </button>
+    <ul class="country-picker-list" role="listbox" hidden data-country-picker-target="list" data-action="keydown->country-picker#listKey">
+      <li class="country-picker-option" role="option" tabindex="-1" data-value="" data-action="click->country-picker#choose" aria-selected="<%= selected.blank? %>">Not specified</li>
+      <% unless selected.blank? || listed %>
+        <li class="country-picker-option" role="option" tabindex="-1" data-value="<%= selected %>" data-action="click->country-picker#choose" aria-selected="true"><%= selected %></li>
+      <% end %>
+      <% Country.all.each do |country| %>
+        <li class="country-picker-option" role="option" tabindex="-1" data-value="<%= country.name %>" data-flag="<%= image_path("circle-flags/#{country.id}.svg") %>" data-action="click->country-picker#choose" aria-selected="<%= selected == country.name %>">
+          <%= image_tag "circle-flags/#{country.id}.svg", class: "country-flag", alt: "", width: 24, height: 24 %>
+          <span><%= country.name %></span>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</label>

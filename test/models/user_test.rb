@@ -32,6 +32,19 @@ class UserTest < ActiveSupport::TestCase
     refute user.valid?
   end
 
+  test "country accepts listed names and stores a blank choice as nothing" do
+    user = User.new(discord_id: "1", nickname: "Fox", country: "")
+    assert user.valid?
+    assert_nil user.country
+
+    user.country = "Philippines"
+    assert user.valid?
+    assert_equal "circle-flags/ph.svg", user.country_flag_asset
+
+    user.country = "Narnia"
+    refute user.valid?
+  end
+
   test "onboarding starts at welcome and resumes YouTube after a nickname" do
     user = User.new(discord_id: "1")
     assert_equal "welcome", user.current_onboarding_step

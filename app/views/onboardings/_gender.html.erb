@@ -1,6 +1,5 @@
 <div class="onboarding-copy">
   <h1>Gender</h1>
-  <p>Optional</p>
   <% if @user.errors.any? %>
     <p role="alert"><%= @user.errors.full_messages.to_sentence %></p>
   <% end %>

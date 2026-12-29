@@ -1,0 +1,5 @@
+Circle Flags artwork by HatScripts and contributors.
+https://github.com/HatScripts/circle-flags
+Revision: 379588b5da95482d6bbf10bd45644a35b0609ea6
+Original geometry and colors retained; circular masks converted to equivalent clip paths before PDF export.
+Distributed under the accompanying MIT license.

@@ -16,6 +16,7 @@ class User < ApplicationRecord
   validates :nickname, length: { maximum: NICKNAME_MAX }, format: { with: NICKNAME_FORMAT, message: "can use letters, numbers, spaces, and . _ - '" }, allow_nil: true
   validates :gender, inclusion: { in: GENDERS, message: "must be Male, Female, or Other" }, allow_nil: true
   validates :country, length: { maximum: COUNTRY_MAX }, allow_nil: true
+  validate :country_must_be_listed
   validates :onboarding_step, inclusion: { in: ONBOARDING_STEPS }, allow_nil: true
   validate :provider_identity
 
@@ -47,7 +48,19 @@ class User < ApplicationRecord
     gender.presence || GENDER_NOT_SPECIFIED
   end
 
+  def country_flag_asset
+    Country.flag_asset(country)
+  end
+
   private
+
+  def country_must_be_listed
+    return if country.blank?
+    return if Country.names.include?(country)
+    return if persisted? && country == country_in_database
+
+    errors.add(:country, "must be a listed country")
+  end
 
   def clear_unspecified_gender
     self.gender = nil if gender == GENDER_NOT_SPECIFIED
