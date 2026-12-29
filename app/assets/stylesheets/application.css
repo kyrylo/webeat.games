@@ -44,6 +44,40 @@ body {
   font: 1rem/1.5 Nunito, system-ui, sans-serif;
 }
 
+input[type="checkbox"] {
+  appearance: none;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 1.5px solid var(--cream);
+  border-radius: 0.35rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23512691' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M3.4 8.2 6.5 11.2 12.6 4.6'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+.app-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.app-checkbox span {
+  min-width: 0;
+}
+
 .site-header {
   position: absolute;
   top: 0;
@@ -682,13 +716,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 1rem;
   box-sizing: border-box;
   width: min(100%, 24rem);
   margin: 0.15rem 0 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 1.25rem;
-  background: var(--cream);
 }
 
 .onboarding-connect-fox {
@@ -735,18 +766,8 @@ body {
   text-align: left;
 }
 
-.onboarding-youtube .youtube-consent label {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  font-weight: 700;
-}
-
-.onboarding-youtube .youtube-consent input[type="checkbox"] {
-  width: 1.15rem;
-  height: 1.15rem;
-  margin: 0.2rem 0 0;
-  accent-color: var(--cream);
+.onboarding-youtube .youtube-consent .app-checkbox {
+  width: 100%;
 }
 
 .onboarding:has(.onboarding-connect-art) .onboarding-nav {

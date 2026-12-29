@@ -210,7 +210,9 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{privacy_path}']", text: "Privacy Policy", count: 1
     assert_select "a[href='#{terms_path}']", text: "Terms", count: 1
     assert_select ".onboarding-policies", count: 0
-    assert_select "input[name=youtube_consent][required]"
+    assert_select "label.app-checkbox input[type=checkbox][name=youtube_consent][required]"
+    assert_select "label.app-checkbox span", text: "I agree to the Privacy Policy and Terms."
+    assert_select "img.youtube-logo[src*='yt_logo_fullcolor_white_digital']"
   ensure
     %w[YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REDIRECT_URI].each do |key|
       if previous[key]

@@ -34,9 +34,9 @@
       <% unless local_assigns[:onboarding] %>
         <p>Optional: let We Beat Games read your YouTube channel to link it to this account.</p>
       <% end %>
-      <label>
+      <label class="app-checkbox">
         <%= check_box_tag :youtube_consent, "1", false, required: true %>
-        I agree to the <%= link_to "Privacy Policy", privacy_path %> and <%= link_to "Terms", terms_path %>.
+        <span>I agree to the <%= link_to "Privacy Policy", privacy_path %> and <%= link_to "Terms", terms_path %>.</span>
       </label>
       <%= button_tag "Connect YouTube", class: (local_assigns[:onboarding] ? "onboarding-next" : nil) %>
     <% end %>
