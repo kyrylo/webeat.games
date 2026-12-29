@@ -678,14 +678,79 @@ body {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-.onboarding-youtube {
+.onboarding-connect-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  box-sizing: border-box;
   width: min(100%, 24rem);
+  margin: 0.15rem 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--cream);
+}
+
+.onboarding-connect-fox {
+  display: block;
+  width: 5.75rem;
+  height: 5.75rem;
+  object-fit: contain;
+}
+
+.onboarding-youtube-brand {
+  display: flex;
+  align-items: center;
+  padding: 0.85rem;
+}
+
+.youtube-logo {
+  display: block;
+  width: min(9.75rem, 42vw);
+  height: auto;
+}
+
+.onboarding-youtube {
+  box-sizing: border-box;
+  width: min(100%, 24rem);
+  margin-top: auto;
 }
 
 .onboarding-youtube .youtube-account,
 .onboarding-youtube .youtube-consent,
 .onboarding-youtube .home-account {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
+}
+
+.onboarding-youtube .youtube-account {
+  padding: 0;
+  border: 0;
+}
+
+.onboarding-youtube .youtube-consent {
+  justify-items: stretch;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.onboarding-youtube .youtube-consent label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 700;
+}
+
+.onboarding-youtube .youtube-consent input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--cream);
+}
+
+.onboarding:has(.onboarding-connect-art) .onboarding-nav {
+  margin-top: 0.65rem;
 }
 
 .onboarding-policies {
@@ -696,6 +761,7 @@ body {
 .onboarding-policies a,
 .onboarding-youtube a {
   color: inherit;
+  text-underline-offset: 0.15em;
 }
 
 @media (min-width: 40rem) {
@@ -706,5 +772,13 @@ body {
 
   .onboarding-nav {
     margin-top: 1.5rem;
+  }
+
+  .onboarding-youtube {
+    margin-top: 0.5rem;
+  }
+
+  .onboarding:has(.onboarding-connect-art) .onboarding-nav {
+    margin-top: 0.75rem;
   }
 }

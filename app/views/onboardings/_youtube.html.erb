@@ -1,19 +1,33 @@
+<% youtube_consent_shown = @youtube_enabled && !(@youtube_connection && !@youtube_connection.authorizing?) %>
+
+<figure class="onboarding-connect-art">
+  <%= image_tag "we-beat-games-logo-transparent.png", class: "onboarding-connect-fox",
+      alt: "An orange fox in a blue cap, framed by a purple circle",
+      width: 1408, height: 1408 %>
+  <%= link_to "https://www.youtube.com", class: "onboarding-youtube-brand" do %>
+    <%= image_tag "youtube/yt_logo_fullcolor_almostblack_digital.png", class: "youtube-logo",
+        alt: "YouTube", width: 1705, height: 573 %>
+  <% end %>
+</figure>
+
 <div class="onboarding-copy">
   <h1>Welcome, <%= current_user.nickname %>.</h1>
   <% if flash[:alert] %>
     <p role="alert"><%= flash[:alert] %></p>
   <% end %>
-  <p>Connect YouTube if you want to post beats. You can skip and continue as a viewer.</p>
+  <p>Connect YouTube to post beats from your channel.</p>
 </div>
 
 <div class="onboarding-youtube">
   <% if @youtube_enabled || @youtube_connection %>
-    <%= render "home/youtube" %>
+    <%= render "home/youtube", onboarding: true %>
   <% end %>
 </div>
 
 <div class="onboarding-nav">
-  <%= button_to "Skip for now", skip_youtube_onboarding_path, class: "onboarding-next", form: { data: { turbo: false } } %>
+  <%= button_to "Skip for now", skip_youtube_onboarding_path, class: "onboarding-skip", form: { data: { turbo: false } } %>
 </div>
 
-<p class="onboarding-policies"><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
+<% unless youtube_consent_shown %>
+  <p class="onboarding-policies"><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
+<% end %>

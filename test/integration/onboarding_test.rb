@@ -111,9 +111,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "title", "Connect YouTube | We Beat Games"
     assert_select "h1", "Welcome, New Fox."
     assert_select "img.onboarding-art", count: 0
+    assert_select "img.onboarding-connect-fox"
+    assert_select "a[href='https://www.youtube.com'] img.youtube-logo[alt=YouTube]"
     assert_select "button.onboarding-back[aria-label=Back]"
-    assert_select "button", "Skip for now"
+    assert_select "button.onboarding-skip", "Skip for now"
+    assert_select "button.onboarding-next", count: 0
     assert_select ".onboarding-nav button", text: "Back", count: 0
+    assert_select "a[href='#{privacy_path}']", count: 1
+    assert_select "a[href='#{terms_path}']", count: 1
 
     user.reload
     assert_equal "New Fox", user.nickname
@@ -176,6 +181,44 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "h1", "Choose a nickname"
     assert_select "input[name='user[nickname]'][value=?]", "Back Fox"
+  end
+
+  test "Connect YouTube is the primary onboarding action and legal links appear once" do
+    previous = ENV.to_h.slice("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REDIRECT_URI")
+    ENV["YOUTUBE_CLIENT_ID"] = "fake-web-client.apps.googleusercontent.com"
+    ENV["YOUTUBE_CLIENT_SECRET"] = "fake-google-secret"
+    ENV["YOUTUBE_REDIRECT_URI"] = "http://localhost:3000/auth/youtube/callback"
+
+    sign_in_user
+    get onboarding_path
+    advance_onboarding_welcome
+    patch_onboarding(user: { nickname: "Connect Fox" })
+    follow_redirect!
+    patch_onboarding(user: { gender: "Not specified" })
+    follow_redirect!
+    patch_onboarding(skip: "1")
+    follow_redirect!
+
+    assert_select "title", "Connect YouTube | We Beat Games"
+    assert_select "img.onboarding-connect-fox"
+    assert_select "a[href='https://www.youtube.com'] img.youtube-logo[alt=YouTube]"
+    assert_select "p", text: "Optional", count: 0
+    assert_select "button.onboarding-next", "Connect YouTube"
+    assert_select "button.onboarding-skip", "Skip for now"
+    assert_equal [ "Connect YouTube", "Skip for now" ],
+      css_select("button").map { |button| button.text.strip }.select { |label| label.in?([ "Connect YouTube", "Skip for now" ]) }
+    assert_select "a[href='#{privacy_path}']", text: "Privacy Policy", count: 1
+    assert_select "a[href='#{terms_path}']", text: "Terms", count: 1
+    assert_select ".onboarding-policies", count: 0
+    assert_select "input[name=youtube_consent][required]"
+  ensure
+    %w[YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REDIRECT_URI].each do |key|
+      if previous[key]
+        ENV[key] = previous[key]
+      else
+        ENV.delete(key)
+      end
+    end
   end
 
   test "skipping YouTube makes a viewer who can connect later from Account" do
