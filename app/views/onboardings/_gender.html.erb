@@ -11,7 +11,6 @@
 <% end %>
 
 <div class="onboarding-nav">
-  <%= button_to "Back", back_onboarding_path, class: "onboarding-back" %>
-  <%= button_to "Skip", onboarding_path, method: :patch, params: { skip: "1" }, class: "onboarding-skip" %>
   <button type="submit" form="onboarding-form" class="onboarding-next">Next</button>
+  <%= button_to "Skip", onboarding_path, method: :patch, params: { skip: "1" }, class: "onboarding-skip" %>
 </div>

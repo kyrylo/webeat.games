@@ -292,6 +292,7 @@ body {
   display: grid;
   gap: 0.25rem;
   min-width: 0;
+  font-weight: 700;
 }
 
 .profile-form input[type="text"] {
@@ -306,6 +307,7 @@ body {
   background: transparent;
   color: inherit;
   font: inherit;
+  font-weight: 400;
 }
 
 .profile-form input[type="text"]:focus-visible,
@@ -335,18 +337,31 @@ body {
   min-width: 0;
   max-width: 100%;
   min-height: 2.75rem;
-  padding: 0.45rem 0.7rem;
+  padding: 0.45rem 2.4rem 0.45rem 0.7rem;
   border: 1px solid currentColor;
   border-radius: 0.45rem;
-  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23fff9ee' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M1.4 1.7 6 6.3 10.6 1.7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.75rem 0.5rem;
   color: inherit;
   font: inherit;
+  font-weight: 400;
+}
+
+.gender-field select::-ms-expand {
+  display: none;
 }
 
 .onboarding-form .gender-field select {
   min-height: 3rem;
-  padding: 0.55rem 0.8rem;
+  padding: 0.55rem 2.6rem 0.55rem 0.8rem;
   border-radius: 0.7rem;
+  background-position: right 0.9rem center;
   font-size: 1rem;
 }
 
@@ -367,12 +382,67 @@ body {
   text-align: center;
 }
 
+.onboarding-bar {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  width: min(100%, 24rem);
+  margin: 0 0 1rem;
+}
+
+.onboarding-back-form,
+.onboarding-back-slot {
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+}
+
+.onboarding-back {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.onboarding-back svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.onboarding-back:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.onboarding-back:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .onboarding-progress {
   display: flex;
   justify-content: center;
   gap: 0.45rem;
   width: 100%;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -427,6 +497,7 @@ body {
   display: grid;
   gap: 0.25rem;
   min-width: 0;
+  font-weight: 700;
 }
 
 .onboarding-form input[type="text"] {
@@ -442,6 +513,7 @@ body {
   color: inherit;
   font: inherit;
   font-size: 1rem;
+  font-weight: 400;
 }
 
 .onboarding-form input[type="text"]:focus-visible,
@@ -453,9 +525,8 @@ body {
 
 .onboarding-nav {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.65rem;
   width: min(100%, 24rem);
   margin-top: auto;
@@ -463,13 +534,15 @@ body {
 }
 
 .onboarding-nav form {
+  width: 100%;
   margin: 0;
 }
 
-.onboarding-back,
 .onboarding-skip,
 .onboarding-next,
 .onboarding-nav input[type="submit"] {
+  box-sizing: border-box;
+  width: 100%;
   min-height: 3rem;
   padding: 0.55rem 1.1rem;
   border-radius: 0.75rem;
@@ -478,7 +551,6 @@ body {
   cursor: pointer;
 }
 
-.onboarding-back,
 .onboarding-skip {
   border: 1px solid currentColor;
   background: transparent;
@@ -488,13 +560,11 @@ body {
 .onboarding-next,
 .onboarding-nav input.onboarding-next,
 .onboarding-nav .onboarding-next {
-  flex: 1 1 8rem;
   border: 0;
   background: var(--cream);
   color: var(--badge-purple);
 }
 
-.onboarding-back:hover,
 .onboarding-skip:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }

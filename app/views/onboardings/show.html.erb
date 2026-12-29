@@ -12,7 +12,15 @@
 <% end %>
 
 <main class="onboarding">
-  <%= render "progress" %>
+  <div class="onboarding-bar">
+    <% if @step == "welcome" %>
+      <span class="onboarding-back-slot" aria-hidden="true"></span>
+    <% else %>
+      <%= render "back" %>
+    <% end %>
+    <%= render "progress" %>
+    <span class="onboarding-back-slot" aria-hidden="true"></span>
+  </div>
   <% if @step == "welcome" %>
     <%= image_tag "we-beat-games-logo-transparent.png", class: "onboarding-art",
         alt: "An orange fox in a blue cap, framed by a purple circle",

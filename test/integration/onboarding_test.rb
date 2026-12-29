@@ -50,6 +50,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "title", "Welcome | We Beat Games"
     assert_select "h1", "Welcome"
     assert_select "button.onboarding-next", "Next"
+    assert_select "button.onboarding-back", count: 0
     assert_select "img.onboarding-art"
     assert_select "header.site-header", count: 0
     refute_match(/Your nickname is public/, response.body)
@@ -69,6 +70,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "img.onboarding-art", count: 0
     assert_select "input[name='user[nickname]']"
     assert_select "input[name='user[nickname]'][value=?]", "Copied Discord Name", count: 0
+    assert_select "button.onboarding-back[aria-label=Back]"
     assert_select "button", "Next"
     refute_match(/Your nickname is public/, response.body)
 
@@ -84,20 +86,26 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "select[name='user[gender]'] option[value=Other]"
     assert_select "select[name='user[gender]'] option[value='Not specified'][selected=selected]"
     assert_select "input[type=radio]", count: 0
-    assert_select "button", "Skip"
-    assert_select "button", "Next"
+    assert_select "button.onboarding-back[aria-label=Back]"
+    assert_select ".onboarding-nav button.onboarding-next", "Next"
+    assert_select ".onboarding-nav button.onboarding-skip", "Skip"
+    assert_equal %w[Next Skip], css_select(".onboarding-nav button").map { |button| button.text.strip }
 
     patch_onboarding(user: { gender: "Not specified" })
     follow_redirect!
     assert_select "title", "Country | We Beat Games"
     assert_select "h1", "Country"
     assert_select "img.onboarding-art", count: 0
+    assert_select "button.onboarding-back[aria-label=Back]"
+    assert_equal %w[Next Skip], css_select(".onboarding-nav button").map { |button| button.text.strip }
     patch_onboarding(skip: "1")
     follow_redirect!
     assert_select "title", "Connect YouTube | We Beat Games"
     assert_select "h1", "Welcome, New Fox."
     assert_select "img.onboarding-art", count: 0
+    assert_select "button.onboarding-back[aria-label=Back]"
     assert_select "button", "Skip for now"
+    assert_select ".onboarding-nav button", text: "Back", count: 0
 
     user.reload
     assert_equal "New Fox", user.nickname
@@ -154,6 +162,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     advance_onboarding_welcome
     patch_onboarding(user: { nickname: "Back Fox" })
     follow_redirect!
+    assert_select "button.onboarding-back[aria-label=Back]"
     post back_onboarding_path, params: { authenticity_token: form_token(back_onboarding_path) }
     assert_redirected_to onboarding_path
     follow_redirect!
