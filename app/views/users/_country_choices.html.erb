@@ -1,8 +1,9 @@
 <% selected = user.country.to_s %>
 <% listed = Country.names.include?(selected) %>
+<% list_id = "country-picker-list" %>
 <label class="country-field">
   Country
-  <div class="country-picker" data-controller="country-picker">
+  <div class="country-picker<%= " has-flag" if selected.present? && listed %>" data-controller="country-picker">
     <select name="user[country]" autocomplete="country-name" data-country-picker-target="select" data-action="change->country-picker#sync">
       <option value="" <%= "selected" if selected.blank? %>>Not specified</option>
       <% unless selected.blank? || listed %>
@@ -12,17 +13,35 @@
         <option value="<%= country.name %>" data-flag="<%= image_path("circle-flags/#{country.id}.svg") %>" <%= "selected" if selected == country.name %>><%= country.name %></option>
       <% end %>
     </select>
-    <button type="button" class="country-picker-button" data-country-picker-target="button" data-action="country-picker#toggle keydown->country-picker#buttonKey" aria-haspopup="listbox" aria-expanded="false">
-      <img class="country-flag" data-country-picker-target="flag" alt="" width="24" height="24" hidden>
-      <span data-country-picker-target="label"><%= selected.presence || "Not specified" %></span>
-    </button>
-    <ul class="country-picker-list" role="listbox" hidden data-country-picker-target="list" data-action="keydown->country-picker#listKey">
-      <li class="country-picker-option" role="option" tabindex="-1" data-value="" data-action="click->country-picker#choose" aria-selected="<%= selected.blank? %>">Not specified</li>
+    <div class="country-picker-control">
+      <% if selected.present? && listed %>
+        <%= image_tag "circle-flags/#{Country.find_by_name(selected).id}.svg", class: "country-flag", alt: "", width: 24, height: 24, data: { country_picker_target: "flag" } %>
+      <% else %>
+        <img class="country-flag" data-country-picker-target="flag" alt="" width="24" height="24" hidden>
+      <% end %>
+      <input
+        type="text"
+        class="country-picker-input"
+        value="<%= selected.presence || "Not specified" %>"
+        placeholder="Not specified"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="<%= list_id %>"
+        aria-haspopup="listbox"
+        data-country-picker-target="input"
+        data-action="focus->country-picker#onFocus click->country-picker#onFocus input->country-picker#onInput keydown->country-picker#inputKey"
+      >
+    </div>
+    <ul class="country-picker-list" id="<%= list_id %>" role="listbox" hidden data-country-picker-target="list">
+      <li class="country-picker-option" id="country-option-none" role="option" data-value="" data-action="mousedown->country-picker#keepFocus click->country-picker#choose" aria-selected="<%= selected.blank? %>">Not specified</li>
       <% unless selected.blank? || listed %>
-        <li class="country-picker-option" role="option" tabindex="-1" data-value="<%= selected %>" data-action="click->country-picker#choose" aria-selected="true"><%= selected %></li>
+        <li class="country-picker-option" id="country-option-current" role="option" data-value="<%= selected %>" data-action="mousedown->country-picker#keepFocus click->country-picker#choose" aria-selected="true"><%= selected %></li>
       <% end %>
       <% Country.all.each do |country| %>
-        <li class="country-picker-option" role="option" tabindex="-1" data-value="<%= country.name %>" data-flag="<%= image_path("circle-flags/#{country.id}.svg") %>" data-action="click->country-picker#choose" aria-selected="<%= selected == country.name %>">
+        <li class="country-picker-option" id="country-option-<%= country.id %>" role="option" data-value="<%= country.name %>" data-flag="<%= image_path("circle-flags/#{country.id}.svg") %>" data-action="mousedown->country-picker#keepFocus click->country-picker#choose" aria-selected="<%= selected == country.name %>">
           <%= image_tag "circle-flags/#{country.id}.svg", class: "country-flag", alt: "", width: 24, height: 24 %>
           <span><%= country.name %></span>
         </li>

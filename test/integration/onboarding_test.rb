@@ -100,6 +100,9 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "select[name='user[country]'] option[value='']", "Not specified"
     assert_select "select[name='user[country]'] option[value=Philippines]"
     assert_select "select[name='user[country]'] option[value=Japan]"
+    assert_select "input.country-picker-input[role=combobox]"
+    assert_select "input.country-picker-input[value='Not specified']"
+    assert_select ".country-picker-option", "Not specified"
     assert_select "img.country-flag[src*='circle-flags/ph']"
     assert_select "button.onboarding-back[aria-label=Back]"
     assert_equal %w[Next Skip], css_select(".onboarding-nav button").map { |button| button.text.strip }
@@ -217,8 +220,11 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_select "select[name='user[gender]'] option[value=Female]"
     assert_select "select[name='user[gender]'] option[value=Other]"
     assert_select "select[name='user[gender]'] option[value='Not specified'][selected=selected]"
+    assert_select "input[name='user[gender]']", count: 0
     assert_select "input[type=radio]", count: 0
     assert_select "select[name='user[country]'] option[value=''][selected=selected]"
+    assert_select "input.country-picker-input[role=combobox]"
+    assert_select "input.country-picker-input[value='Not specified']"
     assert_select "label", text: /Country \(optional\)/, count: 0
     assert_select "p", text: /Gender and country are optional and public when provided/
   end

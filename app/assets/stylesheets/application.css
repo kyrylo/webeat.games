@@ -185,7 +185,7 @@ body {
   margin: 0;
 }
 
-.home-account button:not(.country-picker-button) {
+.home-account button {
   min-height: 2.75rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid currentColor;
@@ -196,7 +196,7 @@ body {
   cursor: pointer;
 }
 
-.home-account button:not(.country-picker-button):hover {
+.home-account button:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
@@ -316,7 +316,7 @@ body {
   outline-offset: 3px;
 }
 
-.profile-form button:not(.country-picker-button) {
+.profile-form button {
   min-height: 2.75rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid currentColor;
@@ -327,13 +327,13 @@ body {
   cursor: pointer;
 }
 
-.profile-form button:not(.country-picker-button):hover {
+.profile-form button:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .gender-field select,
 .country-field select,
-button.country-picker-button {
+.country-picker-input {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -345,11 +345,7 @@ button.country-picker-button {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23fff9ee' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M1.4 1.7 6 6.3 10.6 1.7'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.8rem center;
-  background-size: 0.75rem 0.5rem;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23fff9ee' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M1.4 1.7 6 6.3 10.6 1.7'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 0.75rem 0.5rem;
   color: inherit;
   font: inherit;
   font-weight: 400;
@@ -360,9 +356,15 @@ button.country-picker-button {
   display: none;
 }
 
+.profile-form input.country-picker-input,
+.onboarding-form input.country-picker-input {
+  padding: 0.45rem 2.4rem 0.45rem 0.7rem;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23fff9ee' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M1.4 1.7 6 6.3 10.6 1.7'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 0.75rem 0.5rem;
+}
+
 .onboarding-form .gender-field select,
 .onboarding-form .country-field select,
-.onboarding-form .country-picker-button {
+.onboarding-form input.country-picker-input {
   min-height: 3rem;
   padding: 0.55rem 2.6rem 0.55rem 0.8rem;
   border-radius: 0.7rem;
@@ -372,8 +374,7 @@ button.country-picker-button {
 
 .gender-field select:focus-visible,
 .country-field select:focus-visible,
-button.country-picker-button:focus-visible,
-.country-picker-option:focus-visible {
+.country-picker-input:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
@@ -382,7 +383,7 @@ button.country-picker-button:focus-visible,
   position: relative;
 }
 
-button.country-picker-button,
+.country-picker-control,
 .country-picker-list {
   display: none;
 }
@@ -399,19 +400,33 @@ button.country-picker-button,
   border: 0;
 }
 
-.country-picker.is-enhanced button.country-picker-button {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  text-align: left;
-  cursor: pointer;
+.country-picker.is-enhanced .country-picker-control {
+  position: relative;
+  display: block;
+}
+
+.country-picker.is-enhanced .country-picker-control .country-flag {
+  position: absolute;
+  top: 50%;
+  left: 0.7rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.country-picker.has-flag .country-picker-input,
+.profile-form .country-picker.has-flag input.country-picker-input {
+  padding-left: 2.4rem;
+}
+
+.onboarding-form .country-picker.has-flag input.country-picker-input {
+  padding-left: 2.6rem;
 }
 
 .country-picker.is-enhanced .country-picker-list:not([hidden]) {
   display: grid;
 }
 
-button.country-picker-button .country-flag,
+.country-picker-control .country-flag,
 .country-picker-option .country-flag,
 .account-country .country-flag {
   flex: 0 0 auto;
@@ -449,7 +464,12 @@ button.country-picker-button .country-flag,
   cursor: pointer;
 }
 
+.country-picker-option[hidden] {
+  display: none;
+}
+
 .country-picker-option[aria-selected="true"],
+.country-picker-option.is-active,
 .country-picker-option:hover {
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
