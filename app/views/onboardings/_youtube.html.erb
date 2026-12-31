@@ -9,7 +9,7 @@
     <path d="M19.8 3.2h3.8a4.8 4.8 0 0 1 0 9.6h-3.8" />
     <path d="M11.2 8h9.6" />
   </svg>
-  <%= link_to "https://www.youtube.com", class: "onboarding-youtube-brand" do %>
+  <%= link_to "https://www.youtube.com", class: "onboarding-youtube-brand", aria: { label: "YouTube" } do %>
     <%= image_tag "youtube/yt_logo_fullcolor_white_digital.png", class: "youtube-logo",
         alt: "YouTube", width: 1705, height: 573 %>
   <% end %>

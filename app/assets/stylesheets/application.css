@@ -48,17 +48,17 @@ input[type="checkbox"] {
   appearance: none;
   box-sizing: border-box;
   flex: 0 0 auto;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   margin: 0;
   border: 1.5px solid var(--cream);
-  border-radius: 0.35rem;
+  border-radius: 0.4rem;
   background: transparent;
   cursor: pointer;
 }
 
 input[type="checkbox"]:checked {
-  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23512691' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M3.4 8.2 6.5 11.2 12.6 4.6'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
+  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23512691' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M3.4 8.2 6.5 11.2 12.6 4.6'/%3E%3C/svg%3E") center / 1rem no-repeat;
 }
 
 input[type="checkbox"]:focus-visible {
@@ -69,9 +69,11 @@ input[type="checkbox"]:focus-visible {
 .app-checkbox {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
+  min-height: 2.75rem;
   font-weight: 700;
   text-align: left;
+  cursor: pointer;
 }
 
 .app-checkbox span {
@@ -713,10 +715,12 @@ input[type="checkbox"]:focus-visible {
 }
 
 .onboarding-connect-art {
+  --fox-size: 5.75rem;
+  --youtube-logo-width: min(9.75rem, 42vw);
+  --connect-gap: 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
   box-sizing: border-box;
   width: min(100%, 24rem);
   margin: 0.15rem 0 1rem;
@@ -727,6 +731,8 @@ input[type="checkbox"]:focus-visible {
   flex: 0 0 auto;
   width: 2.2rem;
   height: 1.1rem;
+  margin-left: calc(var(--connect-gap) - 190 / 1408 * var(--fox-size));
+  margin-right: calc(var(--connect-gap) - 204 / 1705 * var(--youtube-logo-width));
   fill: none;
   stroke: var(--cream);
   stroke-width: 1.9;
@@ -736,20 +742,27 @@ input[type="checkbox"]:focus-visible {
 
 .onboarding-connect-fox {
   display: block;
-  width: 5.75rem;
-  height: 5.75rem;
+  width: var(--fox-size);
+  height: var(--fox-size);
   object-fit: contain;
 }
 
 .onboarding-youtube-brand {
   display: flex;
   align-items: center;
-  padding: 0.85rem;
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+.onboarding-youtube-brand:focus-visible,
+.onboarding-youtube .onboarding-next:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
 }
 
 .youtube-logo {
   display: block;
-  width: min(9.75rem, 42vw);
+  width: var(--youtube-logo-width);
   height: auto;
 }
 
@@ -795,6 +808,11 @@ input[type="checkbox"]:focus-visible {
 .onboarding-youtube a {
   color: inherit;
   text-underline-offset: 0.15em;
+}
+
+.onboarding-youtube a:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
 }
 
 @media (min-width: 40rem) {
